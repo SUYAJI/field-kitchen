@@ -66,7 +66,7 @@ export function IngredientLibrary({ selectedIds, onToggle, onOpenKitchen }: Ingr
                         style={{ backgroundImage: `url(${ingredient.image})`, backgroundColor: ingredient.color }}
                       />
                       <span className="flex min-w-0 flex-col">
-                        <span className="truncate font-['Playfair_Display'] text-lg font-semibold text-[#1a1a1a]">{ingredient.name}</span>
+                        <span className="font-['Playfair_Display'] text-lg font-semibold text-[#1a1a1a] [overflow-wrap:anywhere]">{ingredient.name}</span>
                         <span className="text-xs text-black/60">
                           {preparationsUsing(ingredient.id).length} {preparationsUsing(ingredient.id).length === 1 ? "idea" : "ideas"}
                           {selectedIds.includes(ingredient.id) ? " · in your kitchen" : ""}

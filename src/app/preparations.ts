@@ -171,7 +171,7 @@ export const PREPARATIONS: readonly Preparation[] = [
   },
   {
     id: 'pickled-roots',
-    name: 'Refrigerator pickled carrots with dill',
+    name: 'Refrigerator pickled carrots or beets with dill',
     category: 'Preserve',
     technique: 'Quick pickle',
     summary: 'Crisp, tangy carrot or beet pickles for plates, boards and sandwiches.',

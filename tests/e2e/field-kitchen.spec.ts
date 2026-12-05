@@ -91,6 +91,49 @@ test('an idea can be copied as plain text', async ({ page, context }) => {
   expect(copied).toContain('https://extension.umn.edu/preserve-your-own-food/pickling-basics');
 });
 
+test('quick-pickle cards and copied titles follow the selected roots', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openKitchen(page);
+  await tile(page, 'Beets').click();
+
+  const beetTitle = 'Refrigerator pickled beets with dill';
+  await card(page, beetTitle).getByRole('button', { name: 'Copy idea' }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(beetTitle);
+
+  await tile(page, 'Carrots').click();
+  const bothTitle = 'Refrigerator pickled carrots and beets with dill';
+  await card(page, bothTitle).getByRole('button', { name: 'Copy idea' }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(bothTitle);
+});
+
+test('seasonal badges clear the checkmark and library labels wrap on narrow tiles', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 5, 12));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openKitchen(page);
+  const potatoes = tile(page, 'Potatoes');
+  await potatoes.click();
+  await expect(potatoes).toHaveAttribute('aria-pressed', 'true');
+
+  for (const width of [390, 1024, 1280, 1600, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const gap = await potatoes.evaluate((button) => {
+      const badge = button.querySelector('.lucide-leaf')!.parentElement!;
+      const check = button.querySelector('.lucide-check')!.parentElement!;
+      return check.getBoundingClientRect().left - badge.getBoundingClientRect().right;
+    });
+    expect(gap, `badge clearance at ${width}px`).toBeGreaterThanOrEqual(0);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Ingredients', exact: true }).click();
+  const name = page.getByRole('button', { name: 'Huckleberries. Open ingredient details.' }).getByText('Huckleberries', { exact: true });
+  const label = await name.evaluate((element) => ({
+    fits: element.scrollWidth <= element.clientWidth,
+    whiteSpace: getComputedStyle(element).whiteSpace,
+  }));
+  expect(label).toEqual({ fits: true, whiteSpace: 'normal' });
+});
+
 test('ingredients can be selected with the keyboard', async ({ page }) => {
   await openKitchen(page);
   const potatoes = tile(page, 'Potatoes');

@@ -95,11 +95,23 @@ const names = (ids: readonly IngredientId[]) => ids.map((id) => getIngredient(id
 const componentNames = (components: readonly PreparationComponent[]) =>
   components.map((component) => component.label).join('; ');
 
+/** Use the matched root vegetables in the kitchen card and its copied title. */
+export function recommendationName({ preparation, usedIds }: Recommendation): string {
+  if (preparation.id !== 'pickled-roots') return preparation.name;
+
+  const carrots = usedIds.includes('carrot');
+  const beets = usedIds.includes('beet');
+  if (carrots && beets) return 'Refrigerator pickled carrots and beets with dill';
+  if (carrots) return 'Refrigerator pickled carrots with dill';
+  if (beets) return 'Refrigerator pickled beets with dill';
+  return preparation.name;
+}
+
 /** Plain-text card a kitchen can paste into notes, a prep list or a message. */
 export function formatRecommendationForCopy(recommendation: Recommendation): string {
   const { preparation } = recommendation;
   const lines = [
-    `${preparation.name} (${preparation.category.toLowerCase()} · ${preparation.technique.toLowerCase()})`,
+    `${recommendationName(recommendation)} (${preparation.category.toLowerCase()} · ${preparation.technique.toLowerCase()})`,
     'Preparation concept, not a tested recipe. Check quantities, allergens and food safety before service.',
     '',
     preparation.summary,
