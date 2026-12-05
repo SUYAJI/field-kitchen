@@ -11,7 +11,7 @@ import {
   type IngredientCategory,
   type IngredientId,
 } from "../data";
-import { formatRecommendationForCopy, recommend, type Recommendation } from "../recommend";
+import { formatRecommendationForCopy, recommend, recommendationName, type Recommendation } from "../recommend";
 import { CURRENT_MONTH, IngredientThumb, ProvenanceBadge, SourceLink } from "../components";
 
 type CategoryFilter = IngredientCategory | "All";
@@ -226,7 +226,7 @@ function IngredientGrid({ ingredients, selected, onToggle, label }: { ingredient
               aria-pressed={isSelected}
               aria-label={inSeason ? `${ingredient.name}, typically available in Oregon in ${MONTHS[CURRENT_MONTH]}` : ingredient.name}
               onClick={() => onToggle(ingredient.id)}
-              className={`group relative flex aspect-[4/5] w-full flex-col justify-end overflow-hidden rounded-xl text-left transition-[box-shadow,transform] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a1a1a] focus-visible:ring-offset-2 active:scale-[0.98] ${isSelected ? "shadow-lg ring-2 ring-[#1a1a1a] ring-offset-2 ring-offset-[#faf9f6]" : "shadow-sm hover:shadow-md"}`}
+              className={`@container group relative flex aspect-[4/5] w-full flex-col justify-end overflow-hidden rounded-xl text-left transition-[box-shadow,transform] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a1a1a] focus-visible:ring-offset-2 active:scale-[0.98] ${isSelected ? "shadow-lg ring-2 ring-[#1a1a1a] ring-offset-2 ring-offset-[#faf9f6]" : "shadow-sm hover:shadow-md"}`}
             >
               <span
                 aria-hidden="true"
@@ -237,7 +237,7 @@ function IngredientGrid({ ingredients, selected, onToggle, label }: { ingredient
               {inSeason && (
                 <span aria-hidden="true" className="absolute left-2 top-2 inline-flex h-6 items-center gap-1 rounded-full bg-[#faf9f6]/90 px-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#1f5e47] sm:px-2">
                   <Leaf className="h-3 w-3" />
-                  <span className="hidden sm:inline">Typical {MONTHS[CURRENT_MONTH]}</span>
+                  <span className="hidden @[10rem]:inline">Typical {MONTHS[CURRENT_MONTH]}</span>
                 </span>
               )}
               <span
@@ -355,7 +355,7 @@ function RecommendationCard({
                 {ready ? "Ready with pantry staples" : `Needs ${missing.length} more`}
               </span>
             </span>
-            <span id={`${panelId}-name`} className="font-['Playfair_Display'] text-2xl font-semibold leading-tight text-[#1a1a1a]">{preparation.name}</span>
+            <span id={`${panelId}-name`} className="font-['Playfair_Display'] text-2xl font-semibold leading-tight text-[#1a1a1a]">{recommendationName(recommendation)}</span>
           </span>
           <span className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-black/75">
             <span className="flex -space-x-1.5">
