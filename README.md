@@ -1,6 +1,6 @@
 # Field Kitchen
 
-Field Kitchen is a proof-of-concept planning tool for small kitchens. Choose the ingredients you have, and it suggests dishes, sides, drinks and preserves you could make. Each idea shows a short method, what else it needs, and where it comes from.
+Field Kitchen is a digital cookbook and seasonal field guide. Choose the ingredients you have, and it suggests dishes, sides, drinks, and preserves you could make. Each idea shows a short method, what else it needs, and where it comes from.
 
 ## Demo
 
