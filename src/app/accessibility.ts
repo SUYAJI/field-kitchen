@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
 const FOCUSABLE_SELECTOR = [
-  'button:not([disabled])',
-  '[href]',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
+  "button:not([disabled])",
+  "[href]",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
   '[tabindex]:not([tabindex="-1"])',
-].join(',');
+].join(",");
 
 export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia(query).matches : false
+    typeof window !== "undefined" ? window.matchMedia(query).matches : false,
   );
 
   useEffect(() => {
@@ -19,8 +19,8 @@ export function useMediaQuery(query: string): boolean {
     const updateMatch = () => setMatches(mediaQuery.matches);
 
     updateMatch();
-    mediaQuery.addEventListener('change', updateMatch);
-    return () => mediaQuery.removeEventListener('change', updateMatch);
+    mediaQuery.addEventListener("change", updateMatch);
+    return () => mediaQuery.removeEventListener("change", updateMatch);
   }, [query]);
 
   return matches;
@@ -55,27 +55,35 @@ export function useOverlayFocus({
     const restoreTarget = restoreFocusRef.current;
     const previousBodyOverflow = document.body.style.overflow;
     const focusFrame = window.requestAnimationFrame(() => {
-      const target = initialFocusRef?.current
-        ?? containerRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
-        ?? containerRef.current;
+      const target =
+        initialFocusRef?.current ??
+        containerRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ??
+        containerRef.current;
       target?.focus();
     });
 
     if (trapFocus) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();
         return;
       }
 
-      if (event.key !== 'Tab' || !trapFocus || !containerRef.current) return;
+      if (event.key !== "Tab" || !trapFocus || !containerRef.current) return;
 
-      const focusable = [...containerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)]
-        .filter((element) => element.getClientRects().length > 0 && element.getAttribute('aria-hidden') !== 'true');
+      const focusable = [
+        ...containerRef.current.querySelectorAll<HTMLElement>(
+          FOCUSABLE_SELECTOR,
+        ),
+      ].filter(
+        (element) =>
+          element.getClientRects().length > 0 &&
+          element.getAttribute("aria-hidden") !== "true",
+      );
 
       if (focusable.length === 0) {
         event.preventDefault();
@@ -99,11 +107,11 @@ export function useOverlayFocus({
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       window.cancelAnimationFrame(focusFrame);
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown);
       if (trapFocus) {
         document.body.style.overflow = previousBodyOverflow;
       }

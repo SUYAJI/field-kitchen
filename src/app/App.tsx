@@ -1,5 +1,9 @@
 import { useCallback, useState } from "react";
-import { motion as Motion, AnimatePresence, useReducedMotion } from "motion/react";
+import {
+  motion as Motion,
+  AnimatePresence,
+  useReducedMotion,
+} from "motion/react";
 import type { IngredientId } from "./data";
 import { KitchenPlanner } from "./views/KitchenPlanner";
 import { IngredientLibrary } from "./views/IngredientLibrary";
@@ -22,7 +26,11 @@ export default function App() {
   const [selectedIds, setSelectedIds] = useState<IngredientId[]>([]);
 
   const toggleIngredient = useCallback((id: IngredientId) => {
-    setSelectedIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+    setSelectedIds((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
+    );
   }, []);
 
   const activeLabel = VIEWS.find((view) => view.id === activeView)?.label ?? "";
@@ -39,7 +47,10 @@ export default function App() {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="w-full min-h-dvh relative z-[100] lg:h-full lg:absolute lg:inset-0"
           >
-            <LandingPage onStart={() => setActiveView("KITCHEN")} onOpenSources={() => setActiveView("SOURCES")} />
+            <LandingPage
+              onStart={() => setActiveView("KITCHEN")}
+              onOpenSources={() => setActiveView("SOURCES")}
+            />
           </Motion.div>
         ) : (
           <Motion.div
@@ -49,19 +60,41 @@ export default function App() {
             transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="w-full min-h-dvh flex flex-col relative z-0 lg:h-full"
           >
-            <div aria-hidden="true" className="absolute inset-0 pointer-events-none opacity-70 mix-blend-multiply overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none opacity-70 mix-blend-multiply overflow-hidden"
+            >
               <div
                 className="absolute inset-0 opacity-[0.04]"
-                style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }}
+                style={{
+                  backgroundImage:
+                    'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")',
+                }}
               />
               <Motion.div
-                animate={shouldReduceMotion ? undefined : { x: [0, 40, -20, 0], y: [0, -40, 20, 0] }}
-                transition={shouldReduceMotion ? undefined : { duration: 30, repeat: Infinity, ease: "linear" }}
+                animate={
+                  shouldReduceMotion
+                    ? undefined
+                    : { x: [0, 40, -20, 0], y: [0, -40, 20, 0] }
+                }
+                transition={
+                  shouldReduceMotion
+                    ? undefined
+                    : { duration: 30, repeat: Infinity, ease: "linear" }
+                }
                 className="absolute top-[-15%] right-[-10%] w-[45vw] h-[45vw] max-w-[700px] max-h-[700px] rounded-full bg-[#f4a261] blur-[120px] opacity-40"
               />
               <Motion.div
-                animate={shouldReduceMotion ? undefined : { x: [0, -30, 30, 0], y: [0, 50, -30, 0] }}
-                transition={shouldReduceMotion ? undefined : { duration: 40, repeat: Infinity, ease: "linear" }}
+                animate={
+                  shouldReduceMotion
+                    ? undefined
+                    : { x: [0, -30, 30, 0], y: [0, 50, -30, 0] }
+                }
+                transition={
+                  shouldReduceMotion
+                    ? undefined
+                    : { duration: 40, repeat: Infinity, ease: "linear" }
+                }
                 className="absolute bottom-[-15%] left-[-10%] w-[50vw] h-[50vw] max-w-[800px] max-h-[800px] rounded-full bg-[#2a9d8f] blur-[140px] opacity-20"
               />
             </div>
@@ -75,7 +108,10 @@ export default function App() {
               >
                 Field Kitchen
               </button>
-              <nav aria-label="Primary" className="-mx-5 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+              <nav
+                aria-label="Primary"
+                className="-mx-5 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+              >
                 {VIEWS.map((view) => {
                   const isActive = activeView === view.id;
                   return (
@@ -93,14 +129,22 @@ export default function App() {
                           <span className="sr-only"> ingredients selected</span>
                         </span>
                       )}
-                      {isActive && <span aria-hidden="true" className="absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-[#1a1a1a]" />}
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-[#1a1a1a]"
+                        />
+                      )}
                     </button>
                   );
                 })}
               </nav>
             </header>
 
-            <main aria-label={activeLabel} className="relative z-10 flex-none lg:flex-1 lg:min-h-0 lg:overflow-hidden">
+            <main
+              aria-label={activeLabel}
+              className="relative z-10 flex-none lg:flex-1 lg:min-h-0 lg:overflow-hidden"
+            >
               <AnimatePresence mode="wait">
                 <Motion.div
                   key={activeView}
@@ -119,9 +163,18 @@ export default function App() {
                     />
                   )}
                   {activeView === "INGREDIENTS" && (
-                    <IngredientLibrary selectedIds={selectedIds} onToggle={toggleIngredient} onOpenKitchen={() => setActiveView("KITCHEN")} />
+                    <IngredientLibrary
+                      selectedIds={selectedIds}
+                      onToggle={toggleIngredient}
+                      onOpenKitchen={() => setActiveView("KITCHEN")}
+                    />
                   )}
-                  {activeView === "SEASONS" && <SeasonalMap selectedIds={selectedIds} onToggle={toggleIngredient} />}
+                  {activeView === "SEASONS" && (
+                    <SeasonalMap
+                      selectedIds={selectedIds}
+                      onToggle={toggleIngredient}
+                    />
+                  )}
                   {activeView === "SOURCES" && <SourcesView />}
                 </Motion.div>
               </AnimatePresence>
