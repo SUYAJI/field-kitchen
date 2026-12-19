@@ -21,17 +21,9 @@ export interface Recommendation {
   components: ComponentMatch[];
 }
 
-/**
- * Matches a selection against the curated preparations.
- *
- * A preparation is suggested when at least one selected ingredient fills one
- * of its required components. Optional extras alone (a herb, say) never
- * surface an idea on their own. Results are ordered by:
- * 1. fewest missing required components (ready-to-make first)
- * 2. most selected ingredients used
- * 3. the curated order of PREPARATIONS
- * There is no numeric compatibility score.
- */
+// A preparation shows up when a selected ingredient fills one of its required
+// components (optional extras alone don't count). Sorted by fewest missing
+// components, then most selected ingredients used, then list order.
 export function recommend(
   selectedIds: Iterable<IngredientId>,
   preparations: readonly Preparation[] = PREPARATIONS

@@ -62,7 +62,7 @@ export function KitchenPlanner({ selectedIds, onToggle, onSetSelection, onOpenSo
           What do you have?
         </h2>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-black/70 md:text-base">
-          Select the ingredients in your kitchen. Ideas update as you choose.
+          Select ingredients you have or want to use. Ideas update as you choose.
         </p>
 
         <div className="mt-6 flex flex-col gap-3">
@@ -103,7 +103,7 @@ export function KitchenPlanner({ selectedIds, onToggle, onSetSelection, onOpenSo
               <div className="mt-10">
                 <h3 className="font-['Playfair_Display'] text-2xl font-semibold text-[#1a1a1a]">Specialty &amp; botanicals</h3>
                 <p className="mt-1 max-w-xl text-xs leading-relaxed text-black/65">
-                  Regional specialties for infusions, soups and seasonal specials. Buy from reputable suppliers; Field Kitchen does not identify wild plants or mushrooms.
+                  Regional specialties for infusions, soups, and seasonal dishes. Buy these from reputable suppliers, since Field Kitchen can’t identify wild plants or mushrooms.
                 </p>
                 <IngredientGrid ingredients={specialty} selected={selected} onToggle={onToggle} label="Specialty and botanical ingredients" />
               </div>

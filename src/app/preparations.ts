@@ -31,7 +31,7 @@ export interface Preparation {
   technique: string;
   summary: string;
   components: readonly PreparationComponent[];
-  /** Staples a small kitchen is assumed to hold. Always listed explicitly. */
+  /** Staples assumed to be on hand. Always listed. */
   pantry: readonly string[];
   method: readonly string[];
   why: string;
@@ -39,11 +39,8 @@ export interface Preparation {
   safetyNote?: string;
 }
 
-/**
- * Field Kitchen offers preparation concepts, not tested recipes. Methods are
- * concise outlines without invented quantities; the only ratio shown comes
- * directly from a cited recipe.
- */
+// Methods are short outlines. The only ratio given (fir tip syrup) comes
+// from the cited recipe.
 export const PREPARATIONS: readonly Preparation[] = [
   {
     id: 'colcannon',
@@ -128,7 +125,7 @@ export const PREPARATIONS: readonly Preparation[] = [
       'Cover and braise gently, stirring occasionally, until very tender.',
       'Adjust the sweet–sour balance with vinegar and sugar, and season.',
     ],
-    why: 'Apples and a little vinegar are a traditional addition that gives red cabbage a sweet-and-sour taste. The acid also helps the cabbage keep its red colour.',
+    why: 'Apples and a little vinegar are a traditional addition that gives red cabbage a sweet-and-sour taste. The acid also helps the cabbage keep its red color.',
     basis: { kind: 'established', note: 'Established preparation of red cabbage.', sourceIds: ['wiki-red-cabbage'] },
   },
   {
@@ -243,7 +240,7 @@ export const PREPARATIONS: readonly Preparation[] = [
     ],
     pantry: ['Oil', 'Salt', 'Black pepper'],
     method: [
-      'Cut the vegetables into even pieces. Roast beets on a separate tray so their colour does not bleed.',
+      'Cut the vegetables into even pieces. Roast beets on a separate tray so their color doesn’t bleed.',
       'Toss with oil, salt and black pepper. Add onion, thyme or whole garlic cloves if available.',
       'Roast in a hot oven, turning once, until browned and tender.',
       'Serve as they are, or finish with gremolata or a splash of vinegar.',

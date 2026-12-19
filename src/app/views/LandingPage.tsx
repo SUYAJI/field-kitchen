@@ -5,7 +5,7 @@ import { PREPARATIONS } from "../preparations";
 import { IngredientThumb } from "../components";
 
 const STEPS = [
-  { title: "Choose", text: "Select the ingredients you have." },
+  { title: "Choose", text: "Select ingredients you have or want to use." },
   { title: "Compare", text: "See what you could make, and what else each idea needs." },
   { title: "Take away", text: "Open a method and copy it to your prep list." },
 ];
@@ -44,7 +44,7 @@ export function LandingPage({ onStart, onOpenSources }: { onStart: () => void; o
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="text-[11px] md:text-xs font-semibold tracking-[0.25em] uppercase text-black/60 mb-6"
           >
-            Pacific Northwest Edition · Proof of concept
+            Pacific Northwest Edition
           </Motion.p>
           <Motion.h1
             initial={{ opacity: 0, y: 24 }}
@@ -65,7 +65,7 @@ export function LandingPage({ onStart, onOpenSources }: { onStart: () => void; o
               Make more of what&rsquo;s in your kitchen.
             </p>
             <p className="mt-4 text-base leading-relaxed text-black/70">
-              Choose the ingredients you have on hand. Field Kitchen suggests dishes, sides, drinks and preserves you can make from them, with a short method, what else you&rsquo;ll need, and where each idea comes from.
+              Choose ingredients you have on hand or want to use. Field Kitchen suggests dishes, sides, drinks, and preserves you can make from them, with a short method, what else you&rsquo;ll need, and where each idea comes from.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <button

@@ -16,7 +16,7 @@ const find = (selection: string[], preparationId: string) => {
 };
 
 describe('ingredient dataset', () => {
-  it('holds a modest everyday catalogue with specialty items kept separate', () => {
+  it('holds a small everyday catalog with specialty items kept separate', () => {
     expect(INGREDIENTS.length).toBeGreaterThanOrEqual(20);
     expect(INGREDIENTS.length).toBeLessThanOrEqual(30);
     const specialty = INGREDIENTS.filter((item) => item.category === 'Specialty & botanicals');

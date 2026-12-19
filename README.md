@@ -1,60 +1,33 @@
 # Field Kitchen
 
-Field Kitchen is a digital cookbook and seasonal field guide. Choose the ingredients you have, and it suggests dishes, sides, drinks, and preserves you could make. Each idea shows a short method, what else it needs, and where it comes from.
+Field Kitchen helps you work out what to make from ingredients you have or want to use. Pick a few and it suggests dishes, sides, drinks, and preserves, each with a short method, what else it needs, and where the idea comes from. The ingredients, nutrition, and seasons are built around Pacific Northwest sources.
 
-## Demo
+[Live demo](https://field-kitchen-chi.vercel.app/)
 
-[LIVE DEMO](https://field-kitchen-chi.vercel.app/)
+## What's in it
 
-## How it works
+- **Kitchen** : choose from 18 everyday ingredients and a few regional specialties (nettle, Douglas fir tips, chanterelles, huckleberries). Ideas update as you go. Each one shows whether you can make it now with pantry staples or what it still needs, along with the method and its sources. **Copy idea** gives you a plain-text version for a prep list.
+- **Ingredients** : the USDA nutrition record and Oregon availability for each ingredient, and the ideas it's used in.
+- **Seasons** : typical Oregon availability month by month, with the current month marked.
+- **Sources** : every source, how ideas are ranked, and the limits of the data.
 
-- **Kitchen:** select ingredients from 18 everyday items and a separate Specialty & botanicals group. Ideas update as you choose. Each one shows whether it is ready to make or what it still needs, with a method, pantry staples, the reasoning behind it, its basis and its sources. **Copy idea** produces a plain-text card.
-- **Ingredients:** a USDA FoodData Central nutrition record and Oregon availability for each ingredient, where a source exists, plus the ideas it appears in.
-- **Seasons:** typical Oregon availability by month, from a 2017 reference chart (not live supplier stock), with the current month marked.
-- **Sources:** the provenance levels, the ranking rules, every source and the known limits.
+## Where the data comes from
 
-## Data status
+Nutrition comes from USDA FoodData Central (SR Legacy records) and seasonal availability from the Oregon Department of Education's fruit and vegetable availability chart. Established dishes link to a cooking reference. The rest are combinations I put together and are marked as curated. Pantry staples like butter, salt, and vinegar are assumed to be on hand. Anything without a good source is left empty. The details are in [docs/data-model.md](docs/data-model.md).
 
-Information is labelled as a sourced fact, a curated recommendation or a prototype assumption (pantry staples are assumed to be on hand). Nutrition comes from USDA FoodData Central SR Legacy records. Availability comes from an Oregon Department of Education chart (2017). Established preparations cite a culinary reference. Fields without a verified source are left out. Field Kitchen is not a source of complete nutrition, allergen, food-safety or wild-plant identification information, and its ideas are preparation concepts, not tested recipes. See [docs/data-model.md](docs/data-model.md).
+## Built with
 
-## Development history
+React, TypeScript, Vite, Tailwind CSS, and Motion, with Vitest and Playwright for tests.
 
-Field Kitchen began as a Figma Make prototype and was exported as a React application. It was then developed as a standalone codebase with a smaller dependency set, strict TypeScript tooling, responsive and accessibility fixes, and Vitest and Playwright coverage. The first version had six visualisations over an eight-ingredient modelled dataset. The current version replaces them with an ingredient-to-preparation workflow built on sourced data.
-
-## Stack
-
-- React
-- TypeScript
-- Vite
-- Motion
-- Tailwind CSS
-- Vitest
-- Playwright
-
-## Running locally
+## Running it
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Vite normally serves Field Kitchen at `http://localhost:5173`.
+`npm run check` runs the type check, unit tests, and a production build. `npm run test:e2e` runs the browser tests in Chromium (install it once with `npx playwright install chromium`).
 
-## Verification
+## Next
 
-```sh
-npm run check
-npm run test:e2e
-```
-
-`npm run check` performs strict TypeScript checking, runs the unit suite, and creates a production build. `npm run test:e2e` runs the focused Chromium regression suite and manages its own local Vite server.
-
-## Documentation
-
-- [Prototype data model](docs/data-model.md)
-- [Testing workflow](docs/testing.md)
-- [Third-party attributions](ATTRIBUTIONS.md)
-
-## Future development
-
-Possible next steps: tested recipes with quantities and yields, per-recipe costing, allergen tagging from a verified source, availability for more regions and herbs, and a larger preparation set.
+Tested recipes with quantities, allergen tags from a verified source, more regions, and more preparations.

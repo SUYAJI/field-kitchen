@@ -21,7 +21,7 @@ export function SourcesView() {
           How the data works
         </h2>
         <p className="mt-3 text-base leading-relaxed text-black/75">
-          Field Kitchen separates public facts from culinary judgement. Information in the app is labelled with one of three levels where it appears.
+          Field Kitchen keeps published facts apart from its own suggestions. Each piece of information is marked with one of three labels.
         </p>
 
         <dl className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -31,17 +31,17 @@ export function SourcesView() {
           </div>
           <div className="rounded-2xl border border-black/10 bg-white/70 p-4">
             <dt><ProvenanceBadge level="curated" /></dt>
-            <dd className="mt-2 text-sm leading-relaxed text-black/75">A combination or method designed for Field Kitchen, explained in plain culinary terms. No external source vouches for it.</dd>
+            <dd className="mt-2 text-sm leading-relaxed text-black/75">A combination or method put together for Field Kitchen, explained in plain cooking terms.</dd>
           </div>
           <div className="rounded-2xl border border-black/10 bg-white/70 p-4">
             <dt><ProvenanceBadge level="assumption" /></dt>
-            <dd className="mt-2 text-sm leading-relaxed text-black/75">Provisional information. Here, that means only one thing: pantry staples such as butter, salt and vinegar are assumed to be on hand. They are always listed. Other unsupported fields are left out.</dd>
+            <dd className="mt-2 text-sm leading-relaxed text-black/75">Pantry staples such as butter, salt, and vinegar are assumed to be on hand. They’re always listed on each idea.</dd>
           </div>
         </dl>
 
         <h3 className="mt-10 font-['Playfair_Display'] text-2xl font-semibold text-[#1a1a1a]">How ideas are suggested</h3>
         <p className="mt-2 text-sm leading-relaxed text-black/75">
-          Each of the {PREPARATIONS.length} ideas lists the ingredients it needs, with accepted substitutes and optional extras. An idea appears when one of your ingredients fills one of its main (required) ingredients; optional extras alone do not count. Ideas that need nothing beyond assumed pantry staples come first, then those that need the fewest extra ingredients, then those that use the most of yours. There are no hidden scores. {established} ideas are established preparations with a cited reference; {curated} are Field Kitchen combinations and are labelled as curated. All of them are preparation concepts, not tested recipes with quantities.
+          Each of the {PREPARATIONS.length} ideas lists the ingredients it needs, with substitutes and optional extras. An idea shows up when one of your ingredients fills one of its main ingredients. Optional extras on their own don’t count. Ideas you can make with just pantry staples come first, then the ones that need the fewest extra ingredients, then the ones that use the most of yours. {established} are established dishes with a cited reference, and {curated} are Field Kitchen combinations, marked as curated. Methods are short outlines without quantities.
         </p>
 
         <h3 className="mt-10 font-['Playfair_Display'] text-2xl font-semibold text-[#1a1a1a]">Sources</h3>
@@ -61,16 +61,11 @@ export function SourcesView() {
 
         <h3 className="mt-10 font-['Playfair_Display'] text-2xl font-semibold text-[#1a1a1a]">Limits</h3>
         <ul className="mt-2 flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed text-black/75">
-          <li>Not a source of complete nutrition, allergen, regulatory or food-safety information. Nutrition values describe a single USDA record per ingredient.</li>
-          <li>Availability covers Oregon only, comes from a 2017 planning chart, and does not separate fresh harvest from storage.</li>
-          <li>Field Kitchen does not identify wild plants or mushrooms. Buy specialty ingredients from reputable suppliers.</li>
-          <li>Methods are outlines without tested quantities, yields or costs.</li>
+          <li>Nutrition values come from one USDA record per ingredient. Check allergen and food-safety information elsewhere.</li>
+          <li>Availability covers Oregon only, comes from a 2017 planning chart, and doesn’t separate fresh harvest from storage.</li>
+          <li>Field Kitchen can’t identify wild plants or mushrooms. Buy specialty ingredients from reputable suppliers.</li>
+          <li>Methods don’t include tested quantities, yields, or costs.</li>
         </ul>
-
-        <h3 className="mt-10 font-['Playfair_Display'] text-2xl font-semibold text-[#1a1a1a]">What changed from the first prototype</h3>
-        <p className="mt-2 text-sm leading-relaxed text-black/75">
-          The first prototype used eight ingredients with modelled values: nutrient indices, sub-regions, source layers, harvest windows and pairing links. None of these had field-level citations, so they have been removed rather than carried forward.
-        </p>
       </div>
     </section>
   );

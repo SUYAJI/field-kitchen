@@ -1,21 +1,13 @@
-/*
- * Field Kitchen ingredient data.
- *
- * Every displayed fact carries one of three provenance levels:
- * - sourced: supported by a specific reference in SOURCES
- * - curated: an explicitly designed culinary recommendation
- * - assumption: provisional prototype information (avoided wherever possible)
- *
- * Fields that could not be responsibly sourced are left null rather than
- * filled with modeled values. See docs/data-model.md.
- */
+// Ingredient data. Each fact is sourced (backed by an entry in SOURCES),
+// curated (my own suggestion), or an assumption (pantry staples on hand).
+// Fields without a source stay null. See docs/data-model.md.
 
 export type Provenance = 'sourced' | 'curated' | 'assumption';
 
 export const PROVENANCE_LABELS: Record<Provenance, string> = {
   sourced: 'Sourced fact',
   curated: 'Curated recommendation',
-  assumption: 'Prototype assumption',
+  assumption: 'Assumption',
 };
 
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
@@ -97,7 +89,7 @@ export const SOURCES = {
     publisher: 'Wikipedia',
     url: 'https://en.wikipedia.org/wiki/Red_cabbage',
     kind: 'culinary',
-    supports: 'Apples and a little vinegar are often added to cooked red cabbage for a sweet-and-sour taste; acid helps it keep its red colour.',
+    supports: 'Apples and a little vinegar are often added to cooked red cabbage for a sweet-and-sour taste; acid helps it keep its red color.',
     accessed: ACCESSED,
   },
   'wiki-crumble': {
@@ -197,9 +189,9 @@ export interface Ingredient {
   category: IngredientCategory;
   color: string;
   image: string;
-  /** Sourced Oregon availability, or null when no source has been verified. */
+  /** Oregon availability, or null if the chart doesn't list it. */
   availability: Availability | null;
-  /** Sourced USDA nutrition record, or null when no matching record exists. */
+  /** USDA nutrition record, or null if there isn't one. */
   nutrition: NutritionRecord | null;
   /** Optional handling or sourcing note shown with the ingredient. */
   note?: string;
