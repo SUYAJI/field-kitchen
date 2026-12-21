@@ -25,16 +25,27 @@
     font-family: var(--font-sans);
   }
 
-  :where(button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  :where(
+    button,
+    [href],
+    input,
+    select,
+    textarea,
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
     outline: 3px solid var(--color-fk-pine);
     outline-offset: 3px;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-weight: 400;
   }
 
-  button, input {
+  button,
+  input {
     font: inherit;
   }
 }
@@ -54,7 +65,8 @@
   .leader {
     flex: 1;
     min-width: 18px;
-    border-bottom: 2px dotted color-mix(in srgb, var(--color-fk-green) 45%, transparent);
+    border-bottom: 2px dotted
+      color-mix(in srgb, var(--color-fk-green) 45%, transparent);
     transform: translateY(-5px);
   }
 }

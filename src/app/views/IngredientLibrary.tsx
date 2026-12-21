@@ -127,7 +127,7 @@ export function IngredientLibrary({
                           <span className="mt-0.5 font-serif text-sm italic opacity-80">
                             {uses} {uses === 1 ? "idea" : "ideas"}
                             {selectedIds.includes(ingredient.id)
-                              ? " · in your basket"
+                              ? " · in your kitchen"
                               : ""}
                           </span>
                         </span>
@@ -264,7 +264,7 @@ function IngredientDetail({
               ) : (
                 <Plus aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
               )}
-              {inKitchen ? "In your basket" : "Add to your basket"}
+              {inKitchen ? "In your kitchen" : "Add to your kitchen"}
             </button>
             {inKitchen && (
               <button

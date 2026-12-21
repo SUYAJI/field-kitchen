@@ -1,8 +1,8 @@
-import { motion as Motion } from "motion/react";
+import { motion as Motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { INGREDIENTS } from "../data";
 import { PREPARATIONS } from "../preparations";
-import { IngredientThumb, Strip } from "../components";
+import { Grain, IngredientThumb, Strip } from "../components";
 
 const STEPS = [
   { title: "Pick", text: "Select what you have, or what you want to use." },
@@ -32,13 +32,47 @@ export function LandingPage({
   onStart: () => void;
   onOpenSources: () => void;
 }) {
+  const shouldReduceMotion = useReducedMotion();
   const recipeCount = PREPARATIONS.filter(
     (item) => item.recipes?.length,
   ).length;
 
   return (
-    <div className="flex min-h-dvh w-full flex-col items-center justify-start overflow-x-hidden bg-fk-yellow p-6 text-fk-pine md:p-12 lg:h-full lg:justify-center lg:overflow-y-auto">
-      <main className="grid w-full max-w-[1300px] gap-10 py-4 md:py-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end lg:gap-14">
+    <div className="relative flex min-h-dvh w-full flex-col items-center justify-start overflow-x-hidden bg-paper p-6 text-fk-pine md:p-12 lg:h-full lg:justify-center lg:overflow-y-auto">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-80 mix-blend-multiply"
+      >
+        <Grain />
+        <Motion.div
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : { scale: [1, 1.05, 1], rotate: [0, 2, -2, 0] }
+          }
+          transition={
+            shouldReduceMotion
+              ? undefined
+              : { duration: 25, repeat: Infinity, ease: "linear" }
+          }
+          className="absolute -right-[10%] -top-[20%] h-[80vw] max-h-[1200px] w-[80vw] max-w-[1200px] rounded-full bg-fk-yellow opacity-70 blur-[140px]"
+        />
+        <Motion.div
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : { scale: [1, 1.1, 1], rotate: [0, -3, 3, 0] }
+          }
+          transition={
+            shouldReduceMotion
+              ? undefined
+              : { duration: 30, repeat: Infinity, ease: "linear", delay: 2 }
+          }
+          className="absolute -bottom-[20%] -left-[10%] h-[90vw] max-h-[1400px] w-[90vw] max-w-[1400px] rounded-full bg-fk-green opacity-20 blur-[160px]"
+        />
+      </div>
+
+      <main className="relative z-10 grid w-full max-w-[1300px] gap-10 py-4 md:py-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end lg:gap-14">
         <div className="flex min-w-0 flex-col items-start">
           <Motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -63,7 +97,7 @@ export function LandingPage({
             className="mt-7 max-w-xl"
           >
             <p className="font-serif text-3xl font-semibold leading-tight md:text-4xl">
-              Cook from what you already have.
+              Make more of what&rsquo;s in your kitchen.
             </p>
             <p className="mt-4 font-serif text-lg leading-relaxed">
               Pick the ingredients in your kitchen, or the ones you feel like
@@ -98,9 +132,9 @@ export function LandingPage({
           initial={{ opacity: 0, x: 12 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, delay: 0.25 }}
-          className="bg-fk-green p-3 sm:p-4"
+          className="border border-fk-pine/15 bg-card/55 backdrop-blur-md"
         >
-          <div className="flex flex-col gap-7 bg-card p-6 md:p-8">
+          <div className="flex flex-col gap-7 p-6 md:p-8">
             <ol className="flex flex-col">
               {STEPS.map((step, index) => (
                 <li

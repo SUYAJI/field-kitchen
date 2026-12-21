@@ -149,8 +149,8 @@ export function SeasonalMap({
                               aria-pressed={inKitchen}
                               aria-label={
                                 inKitchen
-                                  ? `Remove ${ingredient.name} from your basket`
-                                  : `Add ${ingredient.name} to your basket`
+                                  ? `Remove ${ingredient.name} from your kitchen`
+                                  : `Add ${ingredient.name} to your kitchen`
                               }
                               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-fk-pine transition-colors ${inKitchen ? "bg-fk-pine text-paper" : "hover:bg-fk-yellow"}`}
                             >

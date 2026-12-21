@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import { motion as Motion, AnimatePresence } from "motion/react";
 import type { IngredientId, Region } from "./data";
-import { RegionSwitch } from "./components";
+import { Grain, RegionSwitch } from "./components";
 import { KitchenPlanner } from "./views/KitchenPlanner";
 import { IngredientLibrary } from "./views/IngredientLibrary";
 import { SeasonalMap } from "./views/SeasonalMap";
@@ -62,6 +62,13 @@ export default function App() {
             transition={{ duration: 0.4, ease: "easeOut" }}
             className="relative z-0 flex min-h-dvh w-full flex-col lg:h-full"
           >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden opacity-70 mix-blend-multiply"
+            >
+              <Grain />
+            </div>
+
             <header className="relative z-50 flex flex-col gap-x-6 gap-y-1 bg-fk-yellow px-5 pb-1 pt-3 md:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-10 lg:py-2">
               <div className="flex items-end justify-between gap-4">
                 <button

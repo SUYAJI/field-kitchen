@@ -136,8 +136,8 @@ export function KitchenPlanner({
           What do you have?
         </h2>
         <p className="mt-3 max-w-xl font-serif text-lg leading-snug">
-          Pick what you have, or what you feel like cooking. Your menu fills in
-          as you go.
+          Select ingredients you have or want to use. Ideas update as you
+          choose.
         </p>
         <p className="mt-1 font-serif text-base italic text-fk-green">
           {MONTH_NAMES[CURRENT_MONTH]} in {REGIONS[region]}. {inSeasonCount} of
@@ -250,7 +250,9 @@ export function KitchenPlanner({
           {selectedIds.length > 0 && (
             <div className="mt-5">
               <div className="flex items-center justify-between gap-3 border-b-2 border-fk-pine">
-                <h3 className="label">Your basket · {selectedIds.length}</h3>
+                <h3 className="label">
+                  Your ingredients · {selectedIds.length}
+                </h3>
                 <button
                   type="button"
                   onClick={() => onSetSelection([])}
@@ -386,7 +388,7 @@ export function KitchenPlanner({
             className="label flex min-h-12 w-full items-center justify-between gap-3 bg-fk-red px-5 text-cream shadow-xl"
           >
             <span>
-              {selectedIds.length} in your basket · {recommendations.length}{" "}
+              {selectedIds.length} selected · {recommendations.length}{" "}
               {recommendations.length === 1 ? "idea" : "ideas"}
             </span>
             <span className="inline-flex items-center gap-1.5">

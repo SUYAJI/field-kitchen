@@ -39,7 +39,7 @@ test("landing explains the product without console errors", async ({
 
   await page.goto("/");
   await expect(
-    page.getByText("Cook from what you already have."),
+    page.getByText("Make more of what’s in your kitchen."),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Choose ingredients" }),
@@ -126,7 +126,7 @@ test("adding one more ingredient from the suggestions makes an idea ready", asyn
     .getByRole("button", { name: /^Add / })
     .first()
     .click();
-  await expect(page.getByText("Your basket · 2")).toBeVisible();
+  await expect(page.getByText("Your ingredients · 2")).toBeVisible();
   await expect
     .poll(async () => Number((await ready.textContent())?.match(/\d+/)?.[0]))
     .toBeGreaterThan(before);
