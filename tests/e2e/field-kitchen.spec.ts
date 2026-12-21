@@ -217,10 +217,10 @@ test("a season preview changes the landing ingredients and the starting points",
   await expect(inSeason).toContainText("Chanterelles");
   const surface = await page.evaluate(() =>
     getComputedStyle(document.documentElement)
-      .getPropertyValue("--color-season")
+      .getPropertyValue("--season-glow-a")
       .trim(),
   );
-  expect(surface).toBe("#f5bf63");
+  expect(surface).toBe("#f0a23a");
 
   await page.getByRole("button", { name: "Choose ingredients" }).click();
   await page

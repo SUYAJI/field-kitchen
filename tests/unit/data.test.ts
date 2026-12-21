@@ -301,9 +301,9 @@ describe("seasons", () => {
   });
 
   it("blends colors between peaks and lands exactly on them", () => {
-    expect(seasonalColors(new Date(2027, 6, 15)).surface).toBe("#f9b31c");
-    expect(seasonalColors(new Date(2027, 0, 15)).surface).toBe("#f2dc9b");
-    const between = seasonalColors(new Date(2027, 4, 30)).surface;
+    expect(seasonalColors(new Date(2027, 6, 15)).glowA).toBe("#f9b31c");
+    expect(seasonalColors(new Date(2027, 0, 15)).glowA).toBe("#eedca2");
+    const between = seasonalColors(new Date(2027, 4, 30)).glowA;
     expect(between).not.toBe("#f6cf45");
     expect(between).not.toBe("#f9b31c");
   });

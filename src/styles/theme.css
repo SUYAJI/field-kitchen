@@ -8,7 +8,7 @@
   --color-rule: #cfc9b6;
   --color-cream: #fff3d6;
   /* Set per day by src/app/season.ts. */
-  --color-season: #f9b31c;
+  --color-fk-sun: #f6cf45;
   --color-border: var(--color-rule);
   --color-ring: var(--color-fk-pine);
   --font-display: "Dela Gothic One", "Arial Black", sans-serif;

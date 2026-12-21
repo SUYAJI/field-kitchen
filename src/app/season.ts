@@ -16,8 +16,6 @@ export const SEASONS: readonly Season[] = [
 ];
 
 interface SeasonColors {
-  /** Header and other large seasonal surfaces. Holds 3:1 with the red wordmark. */
-  surface: string;
   /** Top-right shape on the landing page. */
   glowA: string;
   /** Bottom-left shape on the landing page. */
@@ -27,19 +25,19 @@ interface SeasonColors {
 const PEAKS: Record<Season, { month: number; colors: SeasonColors }> = {
   winter: {
     month: 0,
-    colors: { surface: "#f2dc9b", glowA: "#eedca2", glowB: "#124634" },
+    colors: { glowA: "#eedca2", glowB: "#124634" },
   },
   spring: {
     month: 3,
-    colors: { surface: "#f6cf45", glowA: "#f6cf45", glowB: "#4f9a4a" },
+    colors: { glowA: "#f6cf45", glowB: "#4f9a4a" },
   },
   summer: {
     month: 6,
-    colors: { surface: "#f9b31c", glowA: "#f9b31c", glowB: "#17553e" },
+    colors: { glowA: "#f9b31c", glowB: "#17553e" },
   },
   autumn: {
     month: 9,
-    colors: { surface: "#f5bf63", glowA: "#f0a23a", glowB: "#b4532a" },
+    colors: { glowA: "#f0a23a", glowB: "#b4532a" },
   },
 };
 
@@ -88,7 +86,6 @@ export function seasonalColors(date: Date): SeasonColors {
   const eased = t * t * (3 - 2 * t);
   const mix = (a: string, b: string) => mixHex(a, b, eased);
   return {
-    surface: mix(from.colors.surface, to.colors.surface),
     glowA: mix(from.colors.glowA, to.colors.glowA),
     glowB: mix(from.colors.glowB, to.colors.glowB),
   };
@@ -98,12 +95,8 @@ export function seasonalColors(date: Date): SeasonColors {
 export function applySeasonalColors(date = activeDate()): void {
   const colors = seasonalColors(date);
   const root = document.documentElement.style;
-  root.setProperty("--color-season", colors.surface);
   root.setProperty("--season-glow-a", colors.glowA);
   root.setProperty("--season-glow-b", colors.glowB);
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", colors.surface);
 }
 
 function mixHex(a: string, b: string, t: number): string {
