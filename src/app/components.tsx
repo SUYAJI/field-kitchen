@@ -1,23 +1,55 @@
+import type { CSSProperties, ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
   getIngredient,
   getSource,
+  MONTH_INITIALS,
+  MONTHS,
   PROVENANCE_LABELS,
+  REGIONS,
+  type Ingredient,
+  type IngredientCategory,
   type IngredientId,
   type Provenance,
+  type Region,
   type SourceId,
 } from "./data";
 
-const PROVENANCE_STYLES: Record<Provenance, string> = {
-  sourced: "bg-[#2a7d5f]/10 text-[#1f5e47] border-[#2a7d5f]/25",
-  curated: "bg-[#b7791f]/10 text-[#7a4f12] border-[#b7791f]/25",
-  assumption: "bg-black/5 text-black/60 border-black/15",
+export const CURRENT_MONTH = new Date().getMonth();
+
+/** Tile and text colors for each ingredient group. */
+export const CATEGORY_COLORS: Record<
+  IngredientCategory,
+  { tile: string; ink: string; outlined?: boolean }
+> = {
+  Grown: { tile: "var(--color-fk-green)", ink: "var(--color-fk-yellow)" },
+  Foraged: {
+    tile: "var(--color-card)",
+    ink: "var(--color-fk-green)",
+    outlined: true,
+  },
+  "Raised & caught": {
+    tile: "var(--color-fk-red)",
+    ink: "var(--color-cream)",
+  },
+  Pantry: { tile: "var(--color-fk-yellow)", ink: "var(--color-fk-pine)" },
 };
 
+export function categoryStyle(category: IngredientCategory): CSSProperties {
+  const { tile, ink, outlined } = CATEGORY_COLORS[category];
+  return {
+    backgroundColor: tile,
+    color: ink,
+    boxShadow: outlined ? "inset 0 0 0 2px var(--color-fk-green)" : undefined,
+    ["--tile" as string]: tile,
+    ["--ink" as string]: ink,
+  };
+}
+
 const PROVENANCE_DOTS: Record<Provenance, string> = {
-  sourced: "bg-[#2a7d5f]",
-  curated: "bg-[#b7791f]",
-  assumption: "bg-black/40",
+  sourced: "bg-fk-green",
+  curated: "bg-fk-yellow",
+  assumption: "bg-fk-pine/40",
 };
 
 export function ProvenanceBadge({
@@ -28,37 +60,47 @@ export function ProvenanceBadge({
   label?: string;
 }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${PROVENANCE_STYLES[level]}`}
-    >
+    <span className="label inline-flex items-center gap-1.5 border border-fk-pine/30 bg-card px-2 py-1 text-[10px] text-fk-pine">
       <span
         aria-hidden="true"
-        className={`h-1.5 w-1.5 rounded-full ${PROVENANCE_DOTS[level]}`}
+        className={`h-2 w-2 rounded-full ${PROVENANCE_DOTS[level]}`}
       />
       {label ?? PROVENANCE_LABELS[level]}
     </span>
   );
 }
 
-export function SourceLink({ id }: { id: SourceId }) {
-  const source = getSource(id);
+export function ExternalLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
   return (
     <a
-      href={source.url}
+      href={href}
       target="_blank"
       rel="noreferrer"
-      className="group inline-flex items-start gap-1 text-xs leading-snug text-black/65 underline decoration-black/20 underline-offset-2 hover:text-black hover:decoration-black/60"
+      className="group inline-flex items-start gap-1 font-serif text-[15px] leading-snug text-fk-pine underline decoration-fk-pine/30 underline-offset-2 hover:decoration-fk-red"
     >
-      <span>
-        {source.title}
-        <span className="text-black/60"> · {source.publisher}</span>
-      </span>
+      <span>{children}</span>
       <ArrowUpRight
         aria-hidden="true"
-        className="mt-0.5 h-3 w-3 shrink-0 opacity-60 group-hover:opacity-100"
+        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fk-red"
       />
       <span className="sr-only">(opens in a new tab)</span>
     </a>
+  );
+}
+
+export function SourceLink({ id }: { id: SourceId }) {
+  const source = getSource(id);
+  return (
+    <ExternalLink href={source.url}>
+      {source.title}
+      <span className="opacity-70"> · {source.publisher}</span>
+    </ExternalLink>
   );
 }
 
@@ -75,7 +117,7 @@ export function IngredientThumb({
   return (
     <span
       aria-hidden="true"
-      className={`inline-block shrink-0 rounded-full bg-cover bg-center ring-2 ring-[#faf9f6] ${muted ? "opacity-40 grayscale" : ""}`}
+      className={`inline-block shrink-0 rounded-full bg-cover bg-center ring-2 ring-card ${muted ? "opacity-40 grayscale" : ""}`}
       style={{
         width: size,
         height: size,
@@ -86,4 +128,128 @@ export function IngredientThumb({
   );
 }
 
-export const CURRENT_MONTH = new Date().getMonth();
+/** Slanted label strip used for steps and the in-season tag. */
+export function Strip({
+  children,
+  tone = "green",
+  className = "",
+}: {
+  children: ReactNode;
+  tone?: "green" | "red" | "yellow";
+  className?: string;
+}) {
+  const tones = {
+    green: "bg-fk-green text-fk-yellow",
+    red: "bg-fk-red text-cream",
+    yellow: "bg-fk-yellow text-fk-pine",
+  };
+  return (
+    <span
+      className={`label inline-block -rotate-2 px-2.5 py-1.5 ${tones[tone]} ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Twelve lettered cells, filled for the months an ingredient is available.
+ * Colors come from the --ink and --tile variables of the surrounding tile.
+ */
+export function MonthBar({
+  ingredient,
+  region,
+}: {
+  ingredient: Ingredient;
+  region: Region;
+}) {
+  const months = ingredient.availability[region]?.months;
+  if (!months) return null;
+  return (
+    <span
+      role="img"
+      aria-label={`${REGIONS[region]}: ${months.map((month) => MONTHS[month]).join(", ")}`}
+      className="mt-2 grid grid-cols-12 gap-[2px]"
+    >
+      {MONTH_INITIALS.map((initial, index) => {
+        const on = months.includes(index);
+        return (
+          <span
+            key={index}
+            aria-hidden="true"
+            className={`flex aspect-square items-center justify-center font-sans text-[8px] font-extrabold leading-none ${index === CURRENT_MONTH ? "outline outline-2 outline-offset-1 outline-[var(--ink)]" : ""}`}
+            style={
+              on
+                ? { backgroundColor: "var(--ink)", color: "var(--tile)" }
+                : {
+                    boxShadow: "inset 0 0 0 1px var(--ink)",
+                    opacity: index === CURRENT_MONTH ? 1 : 0.4,
+                  }
+            }
+          >
+            {initial}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+export function RegionSwitch({
+  region,
+  onChange,
+}: {
+  region: Region;
+  onChange: (region: Region) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Seasons for"
+      className="flex shrink-0 items-center"
+    >
+      {(Object.keys(REGIONS) as Region[]).map((id, index) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={region === id}
+          onClick={() => onChange(id)}
+          className={`label min-h-9 border-2 px-2 transition-colors sm:px-3 ${index > 0 ? "-ml-0.5" : ""} ${region === id ? "relative z-10 border-fk-red bg-fk-red text-cream" : "border-fk-pine text-fk-pine hover:bg-fk-pine/10"}`}
+        >
+          {REGIONS[id]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Square filter button with an optional color dot. */
+export function FilterChip({
+  pressed,
+  onClick,
+  children,
+  dot,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  dot?: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={`label inline-flex min-h-11 shrink-0 items-center gap-2 border-2 border-fk-pine px-3.5 transition-colors ${pressed ? "bg-fk-pine text-paper" : "text-fk-pine hover:bg-fk-pine/10"}`}
+    >
+      {dot && (
+        <span
+          aria-hidden="true"
+          className="h-2.5 w-2.5 rounded-full ring-2 ring-fk-pine"
+          style={{ backgroundColor: dot }}
+        />
+      )}
+      {children}
+    </button>
+  );
+}

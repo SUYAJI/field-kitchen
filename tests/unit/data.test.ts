@@ -1,13 +1,20 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  FORAGING_RESOURCES,
+  FORAGING_TOPIC,
   getIngredient,
+  INGREDIENT_CATEGORIES,
   INGREDIENTS,
+  isAvailableInMonth,
+  REGION_IDS,
   SOURCES,
   type SourceId,
 } from "../../src/app/data";
 import { PREPARATIONS } from "../../src/app/preparations";
 import {
   formatRecommendationForCopy,
+  oneMore,
   preparationIngredientIds,
   preparationsUsing,
   recommend,
@@ -27,16 +34,19 @@ const find = (selection: string[], preparationId: string) => {
 };
 
 describe("ingredient dataset", () => {
-  it("holds a small everyday catalog with specialty items kept separate", () => {
-    expect(INGREDIENTS.length).toBeGreaterThanOrEqual(20);
-    expect(INGREDIENTS.length).toBeLessThanOrEqual(30);
-    const specialty = INGREDIENTS.filter(
-      (item) => item.category === "Specialty & botanicals",
-    );
-    expect(specialty.map((item) => item.id).sort()).toEqual([
+  it("groups the catalog by where the food comes from", () => {
+    expect(INGREDIENTS.length).toBeGreaterThanOrEqual(60);
+    expect(INGREDIENTS.length).toBeLessThanOrEqual(90);
+    for (const category of INGREDIENT_CATEGORIES) {
+      expect(INGREDIENTS.some((item) => item.category === category)).toBe(true);
+    }
+    const foraged = INGREDIENTS.filter((item) => item.category === "Foraged");
+    expect(foraged.map((item) => item.id).sort()).toEqual([
       "chanterelle",
       "douglas-fir",
+      "fiddlehead",
       "huckleberry",
+      "morel",
       "nettle",
     ]);
   });
@@ -47,38 +57,63 @@ describe("ingredient dataset", () => {
     );
   });
 
+  it("has a bundled photo for every ingredient", () => {
+    for (const ingredient of INGREDIENTS) {
+      expect(ingredient.image).toBe(`/ingredients/${ingredient.id}.jpg`);
+      expect(existsSync(`public${ingredient.image}`)).toBe(true);
+    }
+  });
+
   it("only shows availability that references a real source and valid months", () => {
     for (const ingredient of INGREDIENTS) {
-      if (!ingredient.availability) continue;
-      expect(SOURCES[ingredient.availability.sourceId]).toBeDefined();
-      const months = ingredient.availability.months;
-      expect(new Set(months).size).toBe(months.length);
-      months.forEach((month) => expect(month).toBeGreaterThanOrEqual(0));
-      months.forEach((month) => expect(month).toBeLessThanOrEqual(11));
+      for (const region of REGION_IDS) {
+        const availability = ingredient.availability[region];
+        if (!availability) continue;
+        expect(SOURCES[availability.sourceId]).toBeDefined();
+        const months = availability.months;
+        expect(months.length).toBeGreaterThan(0);
+        expect(new Set(months).size).toBe(months.length);
+        months.forEach((month) => expect(month).toBeGreaterThanOrEqual(0));
+        months.forEach((month) => expect(month).toBeLessThanOrEqual(11));
+      }
     }
   });
 
   it("records the Oregon availability chart exactly as read for spot-checked items", () => {
-    expect(getIngredient("beet").availability?.months).toEqual([6, 7]);
-    expect(getIngredient("strawberry").availability?.months).toEqual([
+    expect(getIngredient("beet").availability.oregon?.months).toEqual([6, 7]);
+    expect(getIngredient("strawberry").availability.oregon?.months).toEqual([
       4, 5, 6, 7,
     ]);
-    expect(getIngredient("hazelnut").availability?.months).not.toContain(7);
+    expect(getIngredient("hazelnut").availability.oregon?.months).not.toContain(
+      7,
+    );
   });
 
-  it("leaves availability unsourced rather than modelled for items absent from the chart", () => {
-    for (const id of [
-      "leek",
-      "kale",
-      "parsley",
-      "thyme",
-      "dill",
-      "nettle",
-      "douglas-fir",
-      "chanterelle",
-      "huckleberry",
-    ]) {
-      expect(getIngredient(id).availability).toBeNull();
+  it("keeps seasons separate for each state", () => {
+    expect(getIngredient("leek").availability.oregon?.sourceId).toBe(
+      "osu-winter-veg",
+    );
+    expect(getIngredient("leek").availability.washington?.sourceId).toBe(
+      "wsda-seasonality",
+    );
+    expect(isAvailableInMonth(getIngredient("cranberry"), 0, "oregon")).toBe(
+      true,
+    );
+    expect(
+      isAvailableInMonth(getIngredient("cranberry"), 0, "washington"),
+    ).toBe(false);
+  });
+
+  it("leaves seasons empty where no source lists the ingredient", () => {
+    expect(getIngredient("hazelnut").availability.washington).toBeNull();
+    for (const ingredient of INGREDIENTS) {
+      if (
+        ingredient.category === "Raised & caught" ||
+        ingredient.category === "Pantry"
+      ) {
+        expect(ingredient.availability.oregon).toBeNull();
+        expect(ingredient.availability.washington).toBeNull();
+      }
     }
   });
 
@@ -91,19 +126,27 @@ describe("ingredient dataset", () => {
     expect(getIngredient("nettle").nutrition?.description).toMatch(/blanched/);
   });
 
-  it("flags every specialty ingredient with a handling or sourcing note", () => {
-    INGREDIENTS.filter(
-      (item) => item.category === "Specialty & botanicals",
-    ).forEach((item) => {
-      expect(item.note).toBeTruthy();
-    });
+  it("flags every foraged ingredient with a note and a foraging topic", () => {
+    INGREDIENTS.filter((item) => item.category === "Foraged").forEach(
+      (item) => {
+        expect(item.note).toBeTruthy();
+        expect(FORAGING_TOPIC[item.id]).toBeTruthy();
+      },
+    );
+    for (const region of REGION_IDS) {
+      expect(
+        FORAGING_RESOURCES.some((resource) => resource.region === region),
+      ).toBe(true);
+    }
   });
 });
 
 describe("preparation dataset", () => {
-  it("contains a focused set of eight to twelve preparations", () => {
-    expect(PREPARATIONS.length).toBeGreaterThanOrEqual(8);
-    expect(PREPARATIONS.length).toBeLessThanOrEqual(12);
+  it("uses unique preparation ids", () => {
+    expect(PREPARATIONS.length).toBeGreaterThanOrEqual(60);
+    expect(new Set(PREPARATIONS.map((item) => item.id)).size).toBe(
+      PREPARATIONS.length,
+    );
   });
 
   it("references only existing ingredients and sources", () => {
@@ -121,12 +164,26 @@ describe("preparation dataset", () => {
     }
   });
 
-  it("requires a source for every established preparation", () => {
+  it("backs every established preparation with a source or a linked recipe", () => {
     PREPARATIONS.filter(
       (preparation) => preparation.basis.kind === "established",
     ).forEach((preparation) => {
-      expect(preparation.basis.sourceIds.length).toBeGreaterThan(0);
+      expect(
+        preparation.basis.sourceIds.length + (preparation.recipes?.length ?? 0),
+      ).toBeGreaterThan(0);
     });
+  });
+
+  it("links recipes with a title, a publisher and an https address", () => {
+    const linked = PREPARATIONS.filter((item) => item.recipes?.length);
+    expect(linked.length).toBeGreaterThanOrEqual(55);
+    linked.forEach((preparation) =>
+      preparation.recipes?.forEach((recipe) => {
+        expect(recipe.title.length).toBeGreaterThan(2);
+        expect(recipe.publisher.length).toBeGreaterThan(2);
+        expect(recipe.url).toMatch(/^https:\/\//);
+      }),
+    );
   });
 
   it("gives every ingredient at least one use", () => {
@@ -135,8 +192,17 @@ describe("preparation dataset", () => {
     );
   });
 
-  it("attaches safety notes to specialty and refrigerator preparations", () => {
-    ["nettle-soup", "fir-tip-syrup", "pickled-roots"].forEach((id) => {
+  it("attaches safety notes to foraged, shellfish and refrigerator preparations", () => {
+    [
+      "nettle-soup",
+      "fir-tip-syrup",
+      "pickled-roots",
+      "sauteed-morels",
+      "sauteed-fiddleheads",
+      "oysters-half-shell",
+      "steamed-clams",
+      "berry-jam",
+    ].forEach((id) => {
       expect(
         PREPARATIONS.find((preparation) => preparation.id === id)?.safetyNote,
       ).toBeTruthy();
@@ -208,13 +274,41 @@ describe("recommend", () => {
   });
 });
 
+describe("oneMore", () => {
+  it("suggests the ingredient that finishes an idea one component short", () => {
+    const suggestions = oneMore(recommend(["potato"]), 50);
+    const cabbage = suggestions.find(
+      (suggestion) => suggestion.ingredientId === "cabbage",
+    );
+    expect(cabbage?.preparations.map((item) => item.id)).toContain("colcannon");
+  });
+
+  it("never suggests an ingredient that is already selected", () => {
+    const selection = ["potato", "cabbage", "leek"];
+    oneMore(recommend(selection), 50).forEach((suggestion) =>
+      expect(selection).not.toContain(suggestion.ingredientId),
+    );
+  });
+
+  it("returns at most the requested number, most useful first", () => {
+    const suggestions = oneMore(recommend(["potato", "egg", "onion"]));
+    expect(suggestions.length).toBeLessThanOrEqual(3);
+    for (let index = 1; index < suggestions.length; index += 1) {
+      expect(suggestions[index - 1].preparations.length).toBeGreaterThanOrEqual(
+        suggestions[index].preparations.length,
+      );
+    }
+  });
+});
+
 describe("formatRecommendationForCopy", () => {
-  it("produces a self-contained card with basis, sources and a concept disclaimer", () => {
+  it("produces a self-contained card with basis, sources and recipe links", () => {
     const text = formatRecommendationForCopy(
       find(["potato"], "leek-potato-soup"),
     );
     expect(text).toContain("Leek & potato soup");
-    expect(text).toContain("Preparation concept, not a tested recipe");
+    expect(text).toContain("Full recipes with amounts and timings:");
+    expect(text).toContain("https://www.americastestkitchen.com/recipes/");
     expect(text).toContain("Uses what you have: Potatoes");
     expect(text).toContain("Still needed: Leeks");
     expect(text).toContain("1. Clean the leeks");
@@ -225,7 +319,7 @@ describe("formatRecommendationForCopy", () => {
     const salad = formatRecommendationForCopy(
       find(["kale", "apple"], "kale-apple-salad"),
     );
-    expect(salad).toContain("Basis: Curated by Field Kitchen");
+    expect(salad).toContain("Basis: Field Kitchen idea");
     const pickles = formatRecommendationForCopy(
       find(["carrot"], "pickled-roots"),
     );

@@ -1,26 +1,39 @@
 import { useRef, useState, type RefObject } from "react";
 import { motion as Motion, AnimatePresence } from "motion/react";
-import { ArrowUpRight, Check, Plus, X } from "lucide-react";
+import { Check, Plus, X } from "lucide-react";
 import {
+  CATEGORY_NOTES,
   fdcUrl,
+  FORAGING_RESOURCES,
+  FORAGING_TOPIC,
   INGREDIENT_CATEGORIES,
   INGREDIENTS,
-  MONTH_INITIALS,
-  MONTHS,
+  NO_SEASON_LABEL,
+  REGION_IDS,
+  REGIONS,
   type Ingredient,
   type IngredientId,
+  type Region,
 } from "../data";
 import { preparationsUsing } from "../recommend";
 import { useMediaQuery, useOverlayFocus } from "../accessibility";
-import { CURRENT_MONTH, ProvenanceBadge, SourceLink } from "../components";
+import {
+  categoryStyle,
+  ExternalLink,
+  MonthBar,
+  ProvenanceBadge,
+  SourceLink,
+} from "../components";
 
 interface IngredientLibraryProps {
+  region: Region;
   selectedIds: IngredientId[];
   onToggle: (id: IngredientId) => void;
   onOpenKitchen: () => void;
 }
 
 export function IngredientLibrary({
+  region,
   selectedIds,
   onToggle,
   onOpenKitchen,
@@ -41,20 +54,20 @@ export function IngredientLibrary({
   });
 
   return (
-    <div className="relative flex w-full min-h-0 overflow-visible lg:h-full lg:overflow-hidden">
+    <div className="relative flex min-h-0 w-full overflow-visible lg:h-full lg:overflow-hidden">
       <section
         aria-labelledby="ingredients-heading"
-        className={`flex-1 overflow-visible px-5 pb-16 pt-6 transition-[padding] duration-500 sm:px-6 lg:overflow-y-auto lg:px-10 lg:pt-8 ${detail ? "lg:pr-[460px]" : ""}`}
+        className={`flex-1 overflow-visible px-5 pb-16 pt-7 transition-[padding] duration-500 sm:px-6 lg:overflow-y-auto lg:px-10 lg:pt-8 ${detail ? "lg:pr-[480px]" : ""}`}
       >
         <h2
           id="ingredients-heading"
-          className="font-['Playfair_Display'] text-4xl font-semibold tracking-[-0.02em] text-[#1a1a1a] md:text-5xl"
+          className="font-display text-[40px] leading-[0.95] tracking-[-0.02em] text-fk-red md:text-6xl"
         >
           Ingredients
         </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-black/70 md:text-base">
-          Reference details for every ingredient: USDA nutrition records, Oregon
-          availability where a source exists, and the ideas each one appears in.
+        <p className="mt-3 max-w-2xl font-serif text-lg leading-snug">
+          Seasons, nutrition and the ideas each ingredient appears in. Open one
+          for the details.
         </p>
 
         {INGREDIENT_CATEGORIES.map((category) => {
@@ -62,49 +75,66 @@ export function IngredientLibrary({
             (item) => item.category === category,
           );
           return (
-            <div key={category} className="mt-8">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-black/60">
-                {category}
-              </h3>
-              <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-3">
-                {items.map((ingredient) => (
-                  <li key={ingredient.id}>
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        detailTriggerRef.current = event.currentTarget;
-                        setDetail(ingredient);
-                      }}
-                      aria-expanded={detail?.id === ingredient.id}
-                      aria-controls="ingredient-detail-panel"
-                      aria-label={`${ingredient.name}. Open ingredient details.`}
-                      className={`group flex w-full items-center gap-3 rounded-xl border bg-white/70 p-2 text-left transition-all duration-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a1a1a] ${detail?.id === ingredient.id ? "border-black/40 shadow-md" : "border-black/10"}`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="h-14 w-14 shrink-0 rounded-lg bg-cover bg-center"
-                        style={{
-                          backgroundImage: `url(${ingredient.image})`,
-                          backgroundColor: ingredient.color,
+            <div key={category} className="mt-9 border-t border-rule pt-3">
+              <div className="flex flex-col gap-x-4 gap-y-1 sm:flex-row sm:items-baseline">
+                <h3 className="label shrink-0">
+                  {category} · {items.length}
+                </h3>
+                <p className="font-serif text-[15px] italic leading-snug opacity-80">
+                  {CATEGORY_NOTES[category]}
+                </p>
+              </div>
+              <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-2.5">
+                {items.map((ingredient) => {
+                  const uses = preparationsUsing(ingredient.id).length;
+                  const open = detail?.id === ingredient.id;
+                  return (
+                    <li key={ingredient.id}>
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          detailTriggerRef.current = event.currentTarget;
+                          setDetail(ingredient);
                         }}
-                      />
-                      <span className="flex min-w-0 flex-col">
-                        <span className="font-['Playfair_Display'] text-lg font-semibold text-[#1a1a1a] [overflow-wrap:anywhere]">
-                          {ingredient.name}
+                        aria-expanded={open}
+                        aria-controls="ingredient-detail-panel"
+                        aria-label={`${ingredient.name}. Open ingredient details.`}
+                        className={`group flex w-full items-center gap-3 border bg-card p-2 text-left transition-colors hover:border-fk-pine ${open ? "border-fk-pine outline outline-2 outline-fk-pine" : "border-rule"}`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="h-14 w-14 shrink-0 rounded-full p-[3px]"
+                          style={{
+                            backgroundColor: categoryStyle(ingredient.category)
+                              .backgroundColor,
+                            boxShadow:
+                              ingredient.category === "Foraged"
+                                ? "inset 0 0 0 2px var(--color-fk-green)"
+                                : undefined,
+                          }}
+                        >
+                          <span
+                            className="block h-full w-full rounded-full bg-cover bg-center"
+                            style={{
+                              backgroundImage: `url(${ingredient.image})`,
+                            }}
+                          />
                         </span>
-                        <span className="text-xs text-black/60">
-                          {preparationsUsing(ingredient.id).length}{" "}
-                          {preparationsUsing(ingredient.id).length === 1
-                            ? "idea"
-                            : "ideas"}
-                          {selectedIds.includes(ingredient.id)
-                            ? " · in your kitchen"
-                            : ""}
+                        <span className="flex min-w-0 flex-col">
+                          <span className="font-display text-[15px] leading-tight [overflow-wrap:anywhere]">
+                            {ingredient.name}
+                          </span>
+                          <span className="mt-0.5 font-serif text-sm italic opacity-80">
+                            {uses} {uses === 1 ? "idea" : "ideas"}
+                            {selectedIds.includes(ingredient.id)
+                              ? " · in your basket"
+                              : ""}
+                          </span>
                         </span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           );
@@ -123,11 +153,12 @@ export function IngredientLibrary({
             initial={{ x: "100%", opacity: 0.5 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: "100%", opacity: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-[100] flex h-dvh w-full flex-col overflow-y-auto bg-[#faf9f6] shadow-2xl lg:absolute lg:inset-auto lg:right-0 lg:top-0 lg:h-full lg:max-w-[440px] lg:border-l lg:border-black/10"
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-[100] flex h-dvh w-full flex-col overflow-y-auto bg-card shadow-2xl lg:absolute lg:inset-auto lg:right-0 lg:top-0 lg:h-full lg:max-w-[460px] lg:border-l-2 lg:border-fk-pine"
           >
             <IngredientDetail
               ingredient={detail}
+              region={region}
               inKitchen={selectedIds.includes(detail.id)}
               closeRef={detailCloseRef}
               onClose={() => setDetail(null)}
@@ -141,8 +172,17 @@ export function IngredientLibrary({
   );
 }
 
+function SectionHeading({ id, children }: { id: string; children: string }) {
+  return (
+    <h3 id={id} className="label border-b-2 border-fk-pine pb-2">
+      {children}
+    </h3>
+  );
+}
+
 function IngredientDetail({
   ingredient,
+  region,
   inKitchen,
   closeRef,
   onClose,
@@ -150,6 +190,7 @@ function IngredientDetail({
   onOpenKitchen,
 }: {
   ingredient: Ingredient;
+  region: Region;
   inKitchen: boolean;
   closeRef: RefObject<HTMLButtonElement>;
   onClose: () => void;
@@ -158,64 +199,78 @@ function IngredientDetail({
 }) {
   const { availability, nutrition } = ingredient;
   const uses = preparationsUsing(ingredient.id);
+  const noSeason = NO_SEASON_LABEL[ingredient.category];
+  const topic = FORAGING_TOPIC[ingredient.id];
+  const resources = topic
+    ? [...FORAGING_RESOURCES]
+        .filter((resource) => resource.topics.includes(topic))
+        .sort(
+          (a, b) => Number(b.region === region) - Number(a.region === region),
+        )
+    : [];
+  // The viewer's region is listed first.
+  const regions = [region, ...REGION_IDS.filter((id) => id !== region)];
 
   return (
     <>
-      <div className="relative h-44 shrink-0 overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${ingredient.image})`,
-            backgroundColor: ingredient.color,
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#faf9f6] via-transparent to-transparent" />
+      <div
+        className="relative h-32 shrink-0"
+        style={categoryStyle(ingredient.category)}
+      >
         <button
           ref={closeRef}
           type="button"
           aria-label="Close ingredient details"
           onClick={onClose}
-          className="absolute right-4 top-4 z-10 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/85 backdrop-blur-md transition-colors hover:bg-white"
+          className="absolute right-3 top-3 z-10 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-card text-fk-pine transition-colors hover:bg-fk-yellow"
         >
-          <X className="h-4 w-4 text-black/70" />
+          <X className="h-4 w-4" strokeWidth={3} />
         </button>
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-14 left-6 h-36 w-36 rounded-full bg-card p-1 shadow-[0_6px_14px_rgba(18,70,52,0.22)]"
+        >
+          <img
+            src={ingredient.image}
+            alt=""
+            className="h-full w-full rounded-full object-cover"
+          />
+        </span>
       </div>
 
-      <div className="relative z-10 -mt-6 flex flex-1 flex-col gap-7 px-5 pb-8 sm:px-7">
+      <div className="flex flex-1 flex-col gap-8 px-6 pb-10 pt-[72px]">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-black/60">
-            {ingredient.category}
-          </p>
+          <p className="label text-fk-green">{ingredient.category}</p>
           <h2
             id="ingredient-detail-title"
-            className="font-['Playfair_Display'] text-4xl font-semibold tracking-[-0.02em] text-[#1a1a1a]"
+            className="mt-1 font-display text-4xl leading-none tracking-[-0.02em] text-fk-red"
           >
             {ingredient.name}
           </h2>
           {ingredient.note && (
-            <p className="mt-2 text-sm leading-relaxed text-black/75">
+            <p className="mt-3 font-serif text-[17px] leading-snug">
               {ingredient.note}
             </p>
           )}
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={onToggle}
               aria-pressed={inKitchen}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${inKitchen ? "bg-[#1a1a1a] text-[#faf9f6]" : "border border-black/20 bg-white text-black/80 hover:border-black/40"}`}
+              className={`label inline-flex min-h-11 items-center gap-2 border-2 border-fk-pine px-4 transition-colors ${inKitchen ? "bg-fk-pine text-paper" : "hover:bg-fk-yellow"}`}
             >
               {inKitchen ? (
-                <Check aria-hidden="true" className="h-4 w-4" />
+                <Check aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
               ) : (
-                <Plus aria-hidden="true" className="h-4 w-4" />
+                <Plus aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
               )}
-              {inKitchen ? "In your kitchen" : "Add to your kitchen"}
+              {inKitchen ? "In your basket" : "Add to your basket"}
             </button>
             {inKitchen && (
               <button
                 type="button"
                 onClick={onOpenKitchen}
-                className="min-h-11 px-2 text-sm font-semibold text-black/70 underline decoration-black/25 underline-offset-2 hover:text-black"
+                className="min-h-11 px-1 font-serif text-base italic underline decoration-fk-pine/40 underline-offset-2 hover:decoration-fk-red"
               >
                 See ideas
               </button>
@@ -224,79 +279,98 @@ function IngredientDetail({
         </div>
 
         <section aria-labelledby="availability-heading">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3
-              id="availability-heading"
-              className="text-[11px] font-semibold uppercase tracking-[0.15em] text-black/60"
-            >
-              Typical Oregon availability
-            </h3>
-            {availability ? <ProvenanceBadge level="sourced" /> : null}
-          </div>
-          {availability ? (
-            <>
-              <div
-                className="mt-3 grid grid-cols-12 gap-[3px]"
-                aria-label={`Available ${availability.months.map((month) => MONTHS[month]).join(", ")}`}
-                role="img"
-              >
-                {MONTHS.map((month, index) => {
-                  const active = availability.months.includes(index);
-                  return (
-                    <div
-                      key={month}
-                      className="flex flex-col items-center gap-1"
-                    >
-                      <div
-                        className={`h-6 w-full rounded-sm ${index === CURRENT_MONTH ? "ring-2 ring-[#1a1a1a] ring-offset-1" : ""}`}
-                        style={{
-                          backgroundColor: active
-                            ? ingredient.color
-                            : "rgba(0,0,0,0.06)",
-                        }}
-                      />
-                      <span
-                        className={`text-[10px] font-semibold ${index === CURRENT_MONTH ? "text-black" : "text-black/55"}`}
-                      >
-                        {MONTH_INITIALS[index]}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="mt-3 text-xs leading-relaxed text-black/65">
-                From a 2017 Oregon Department of Education chart, not live
-                supplier stock. The outlined month is the current month. The
-                chart does not distinguish fresh harvest from storage.
-              </p>
-              <div className="mt-2">
-                <SourceLink id={availability.sourceId} />
-              </div>
-            </>
+          <SectionHeading id="availability-heading">Season</SectionHeading>
+          {noSeason ? (
+            <p className="mt-3 font-serif text-base italic">{noSeason}.</p>
           ) : (
-            <p className="mt-3 rounded-xl border border-dashed border-black/20 p-3 text-sm text-black/70">
-              Not shown: no verified regional availability source yet.
-            </p>
+            <div className="mt-1 flex flex-col">
+              {regions.map((id) => {
+                const months = availability[id];
+                return (
+                  <div key={id} className="border-b border-rule py-3">
+                    <p className="label text-[10px] opacity-70">
+                      {REGIONS[id]}
+                    </p>
+                    {months ? (
+                      <>
+                        <div
+                          style={{
+                            ["--ink" as string]: "var(--color-fk-green)",
+                            ["--tile" as string]: "var(--color-card)",
+                          }}
+                          className="max-w-[300px] text-fk-green"
+                        >
+                          <MonthBar ingredient={ingredient} region={id} />
+                        </div>
+                        <div className="mt-2">
+                          <SourceLink id={months.sourceId} />
+                        </div>
+                      </>
+                    ) : (
+                      <p className="mt-1 font-serif text-base italic">
+                        No season data for {REGIONS[id]} yet.
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+              <p className="mt-3 font-serif text-sm leading-snug opacity-80">
+                The outlined month is this month. Bars show typical
+                availability, which can include stored crops, and are not any
+                shop’s stock.
+              </p>
+            </div>
           )}
         </section>
 
+        {resources.length > 0 && (
+          <section aria-labelledby="foraging-heading">
+            <SectionHeading id="foraging-heading">
+              Picking on public land
+            </SectionHeading>
+            <ul className="flex flex-col">
+              {resources.map((resource) => (
+                <li key={resource.url} className="border-b border-rule py-3">
+                  <p className="label text-[10px] opacity-70">
+                    {REGIONS[resource.region]}
+                  </p>
+                  <ExternalLink href={resource.url}>
+                    <span className="font-semibold">{resource.publisher}</span>
+                    {" · "}
+                    {resource.title}
+                  </ExternalLink>
+                  <p className="mt-1 font-serif text-sm leading-snug opacity-85">
+                    {resource.detail}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 font-serif text-sm leading-snug opacity-80">
+              Rules and limits differ by forest and change by season. Check the
+              forest’s page before you go.
+            </p>
+          </section>
+        )}
+
         <section aria-labelledby="nutrition-heading">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3
-              id="nutrition-heading"
-              className="text-[11px] font-semibold uppercase tracking-[0.15em] text-black/60"
-            >
+          <div className="flex items-end justify-between gap-2 border-b-2 border-fk-pine pb-2">
+            <h3 id="nutrition-heading" className="label">
               Nutrition per 100 g
             </h3>
             {nutrition ? <ProvenanceBadge level="sourced" /> : null}
           </div>
           {nutrition ? (
             <>
-              <dl className="mt-3 grid grid-cols-2 gap-2">
+              <dl className="grid grid-cols-2">
                 {[
                   ["Energy", `${nutrition.energyKcal} kcal`],
                   ["Protein", `${nutrition.proteinG} g`],
-                  ["Fiber", `${nutrition.fiberG} g`],
+                  [
+                    "Fiber",
+                    nutrition.fiberG === null
+                      ? "Not reported"
+                      : `${nutrition.fiberG} g`,
+                  ],
                   [
                     "Vitamin C",
                     nutrition.vitaminCMg === null
@@ -304,64 +378,46 @@ function IngredientDetail({
                       : `${nutrition.vitaminCMg} mg`,
                   ],
                 ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="rounded-xl border border-black/10 bg-white/80 p-3"
-                  >
-                    <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-black/60">
-                      {label}
-                    </dt>
-                    <dd className="mt-1 font-['Playfair_Display'] text-xl tabular-nums text-[#1a1a1a]">
+                  <div key={label} className="border-b border-rule py-3">
+                    <dt className="label text-[10px] opacity-70">{label}</dt>
+                    <dd className="mt-1 font-serif text-2xl font-semibold tabular-nums">
                       {value}
                     </dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-xs leading-relaxed text-black/65">
+              <p className="mt-3 font-serif text-sm leading-snug opacity-85">
                 USDA record:{" "}
-                <span className="font-semibold text-black/75">
-                  {nutrition.description}
-                </span>{" "}
-                (FDC {nutrition.fdcId}). Values describe this record only, not
-                every variety or preparation.
+                <span className="font-semibold">{nutrition.description}</span>{" "}
+                (FDC {nutrition.fdcId}). The values describe this record only,
+                not every variety or way of cooking it.
               </p>
-              <a
-                href={fdcUrl(nutrition.fdcId)}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2 inline-flex items-center gap-1 text-xs text-black/70 underline decoration-black/20 underline-offset-2 hover:text-black"
-              >
-                View on USDA FoodData Central{" "}
-                <ArrowUpRight aria-hidden="true" className="h-3 w-3" />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
+              <div className="mt-2">
+                <ExternalLink href={fdcUrl(nutrition.fdcId)}>
+                  View on USDA FoodData Central
+                </ExternalLink>
+              </div>
             </>
           ) : (
-            <p className="mt-3 rounded-xl border border-dashed border-black/20 p-3 text-sm text-black/70">
-              Not shown: no matching USDA FoodData Central record.
+            <p className="mt-3 font-serif text-base italic">
+              No matching USDA FoodData Central record.
             </p>
           )}
         </section>
 
         <section aria-labelledby="uses-heading">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3
-              id="uses-heading"
-              className="text-[11px] font-semibold uppercase tracking-[0.15em] text-black/60"
-            >
-              Used in
-            </h3>
-          </div>
-          <ul className="mt-3 flex flex-col gap-2">
+          <SectionHeading id="uses-heading">Used in</SectionHeading>
+          <ul className="flex flex-col">
             {uses.map((preparation) => (
               <li
                 key={preparation.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-white/80 px-3 py-2.5"
+                className="flex items-baseline gap-2 border-b border-rule py-2.5"
               >
-                <span className="font-['Playfair_Display'] text-lg text-[#1a1a1a]">
+                <span className="font-serif text-lg font-semibold leading-tight">
                   {preparation.name}
                 </span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-black/60">
+                <span aria-hidden="true" className="leader" />
+                <span className="label text-[10px] text-fk-green">
                   {preparation.category}
                 </span>
               </li>

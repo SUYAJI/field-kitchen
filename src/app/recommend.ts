@@ -85,6 +85,32 @@ export function recommend(
     .map((result) => result.recommendation);
 }
 
+export interface OneMore {
+  /** The ingredient to add. */
+  ingredientId: IngredientId;
+  /** Ideas that become ready once it is added. */
+  preparations: Preparation[];
+}
+
+// Ingredients that would finish an idea which is one required component
+// short. Sorted by how many ideas each one finishes, then by ranking order.
+export function oneMore(
+  recommendations: readonly Recommendation[],
+  limit = 3,
+): OneMore[] {
+  const found = new Map<IngredientId, Preparation[]>();
+  for (const { missing, preparation } of recommendations) {
+    if (missing.length !== 1) continue;
+    for (const id of missing[0].options) {
+      found.set(id, [...(found.get(id) ?? []), preparation]);
+    }
+  }
+  return [...found]
+    .map(([ingredientId, preparations]) => ({ ingredientId, preparations }))
+    .sort((a, b) => b.preparations.length - a.preparations.length)
+    .slice(0, limit);
+}
+
 /** Ingredient ids that appear anywhere in a preparation. */
 export function preparationIngredientIds(
   preparation: Preparation,
@@ -124,15 +150,13 @@ export function recommendationName({
   return preparation.name;
 }
 
-/** Plain-text card a kitchen can paste into notes, a prep list or a message. */
+/** Plain-text card to paste into notes, a shopping list or a message. */
 export function formatRecommendationForCopy(
   recommendation: Recommendation,
 ): string {
   const { preparation } = recommendation;
   const lines = [
     `${recommendationName(recommendation)} (${preparation.category.toLowerCase()} · ${preparation.technique.toLowerCase()})`,
-    "Preparation concept, not a tested recipe. Check quantities, allergens and food safety before service.",
-    "",
     preparation.summary,
     "",
     `Uses what you have: ${names(recommendation.usedIds)}`,
@@ -150,18 +174,28 @@ export function formatRecommendationForCopy(
   preparation.method.forEach((step, index) =>
     lines.push(`${index + 1}. ${step}`),
   );
-  lines.push("", `Why it works: ${preparation.why}`);
+  if (preparation.why) lines.push("", `Why it works: ${preparation.why}`);
   if (preparation.safetyNote) lines.push(`Note: ${preparation.safetyNote}`);
 
   const basisLabel =
     preparation.basis.kind === "established"
       ? "Established preparation"
-      : "Curated by Field Kitchen";
-  lines.push("", `Basis: ${basisLabel}. ${preparation.basis.note}`);
+      : "Field Kitchen idea";
+  lines.push(
+    "",
+    `Basis: ${basisLabel}.${preparation.basis.note ? ` ${preparation.basis.note}` : ""}`,
+  );
   preparation.basis.sourceIds.forEach((id) => {
     const source = getSource(id);
     lines.push(`Source: ${source.title}, ${source.publisher}: ${source.url}`);
   });
+
+  if (preparation.recipes?.length) {
+    lines.push("", "Full recipes with amounts and timings:");
+    preparation.recipes.forEach((recipe) =>
+      lines.push(`${recipe.title}, ${recipe.publisher}: ${recipe.url}`),
+    );
+  }
 
   return lines.join("\n");
 }

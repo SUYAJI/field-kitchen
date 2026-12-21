@@ -11,11 +11,22 @@ async function openKitchen(page: Page) {
   ).toBeVisible();
 }
 
-const everyday = (page: Page) =>
-  page.getByRole("list", { name: "Everyday ingredients" });
 const tile = (page: Page, name: string) =>
-  everyday(page).getByRole("button", { name: new RegExp(`^${name}`) });
-const card = (page: Page, name: string) => page.getByRole("article", { name });
+  page
+    .getByRole("list", { name: / ingredients$/ })
+    .getByRole("button", { name: new RegExp(`^${name}`) });
+const card = (page: Page, name: string) =>
+  page.getByRole("article", { name, exact: true });
+const nav = (page: Page, name: string) =>
+  page
+    .getByRole("navigation", { name: "Primary" })
+    .getByRole("button", { name, exact: true });
+const noPageOverflow = (page: Page) =>
+  page.evaluate(
+    () =>
+      document.documentElement.scrollWidth <=
+      document.documentElement.clientWidth,
+  );
 
 test("landing explains the product without console errors", async ({
   page,
@@ -28,7 +39,7 @@ test("landing explains the product without console errors", async ({
 
   await page.goto("/");
   await expect(
-    page.getByText("Make more of what’s in your kitchen."),
+    page.getByText("Cook from what you already have."),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Choose ingredients" }),
@@ -37,25 +48,30 @@ test("landing explains the product without console errors", async ({
   expect(errors).toEqual([]);
 });
 
-test("selecting ingredients produces a ready idea with method, basis and sources", async ({
+test("selecting ingredients produces a ready idea with an outline, recipes and its basis", async ({
   page,
 }) => {
   await openKitchen(page);
   await tile(page, "Potatoes").click();
   await tile(page, "Cabbage").click();
 
-  await expect(tile(page, "Potatoes")).toHaveAttribute("aria-pressed", "true");
   const colcannon = card(page, "Colcannon");
-  await expect(colcannon.getByText("Ready with pantry staples")).toBeVisible();
+  await expect(colcannon).toBeVisible();
+  await expect(colcannon.getByText("Ready", { exact: true })).toBeVisible();
+  await expect(colcannon.getByText("How it goes")).toBeVisible();
   await expect(
-    colcannon.getByRole("heading", { name: "Method" }),
+    colcannon.getByText("Established preparation").first(),
   ).toBeVisible();
-  await expect(
-    colcannon.getByText("Established preparation", { exact: true }),
-  ).toBeVisible();
+  const recipe = colcannon.getByRole("link", {
+    name: /America’s Test Kitchen/,
+  });
+  await expect(recipe).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.americastestkitchen\.com\/recipes\//,
+  );
   await expect(
     colcannon.getByRole("link", { name: /Colcannon · Wikipedia/ }),
-  ).toHaveAttribute("href", "https://en.wikipedia.org/wiki/Colcannon");
+  ).toBeVisible();
 });
 
 test("removing an ingredient updates the recommendation", async ({ page }) => {
@@ -63,30 +79,27 @@ test("removing an ingredient updates the recommendation", async ({ page }) => {
   await tile(page, "Potatoes").click();
   await tile(page, "Cabbage").click();
   await expect(
-    card(page, "Colcannon").getByText("Ready with pantry staples"),
+    card(page, "Colcannon").getByText("Ready", { exact: true }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Remove Cabbage" }).click();
-
-  await expect(card(page, "Colcannon").getByText("Needs 1 more")).toBeVisible();
-  await expect(tile(page, "Cabbage")).toHaveAttribute("aria-pressed", "false");
+  await expect(
+    card(page, "Colcannon").getByText("Needs cabbage"),
+  ).toBeVisible();
 });
 
 test("different combinations lead with different ideas", async ({ page }) => {
   await openKitchen(page);
-  const firstCardTitle = page.locator("#ideas article h3").first();
-
-  await page.getByRole("button", { name: "Potatoes, cabbage & onion" }).click();
-  await expect(firstCardTitle).toContainText("Colcannon");
+  await tile(page, "Potatoes").click();
+  await tile(page, "Cabbage").click();
+  const first = page.locator("#ideas article").first();
+  await expect(first).toHaveAccessibleName("Colcannon");
 
   await page.getByRole("button", { name: "Clear all" }).click();
-  await page.getByRole("button", { name: "Apples, kale & hazelnuts" }).click();
-  await expect(firstCardTitle).toContainText("Kale, apple & hazelnut salad");
-  await expect(
-    card(page, "Kale, apple & hazelnut salad").getByText(
-      "Curated by Field Kitchen",
-    ),
-  ).toBeVisible();
+  await tile(page, "Apples").click();
+  await tile(page, "Kale").click();
+  await tile(page, "Hazelnuts").click();
+  await expect(first).toHaveAccessibleName("Kale, apple & hazelnut salad");
 });
 
 test("a missing ingredient can be added from the idea itself", async ({
@@ -94,185 +107,178 @@ test("a missing ingredient can be added from the idea itself", async ({
 }) => {
   await openKitchen(page);
   await tile(page, "Potatoes").click();
-  const soup = card(page, "Leek & potato soup");
-  await soup.getByRole("button", { name: /Leek & potato soup/ }).click();
-  await soup
-    .getByRole("button", { name: "+ Leeks to your ingredients" })
-    .click();
+  const colcannon = card(page, "Colcannon");
+  await colcannon.getByRole("button", { name: /Colcannon/ }).click();
+  await colcannon.getByRole("button", { name: "+ Cabbage" }).click();
+  await expect(colcannon.getByText("Ready", { exact: true })).toBeVisible();
+});
 
-  await expect(soup.getByText("Ready with pantry staples")).toBeVisible();
-  await expect(tile(page, "Leeks")).toHaveAttribute("aria-pressed", "true");
+test("adding one more ingredient from the suggestions makes an idea ready", async ({
+  page,
+}) => {
+  await openKitchen(page);
+  await tile(page, "Potatoes").click();
+  const ready = page.getByText(/\d+ ready now/);
+  const before = Number((await ready.textContent())?.match(/\d+/)?.[0]);
+
+  await page
+    .locator("#ideas")
+    .getByRole("button", { name: /^Add / })
+    .first()
+    .click();
+  await expect(page.getByText("Your basket · 2")).toBeVisible();
+  await expect
+    .poll(async () => Number((await ready.textContent())?.match(/\d+/)?.[0]))
+    .toBeGreaterThan(before);
 });
 
 test("an idea can be copied as plain text", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await openKitchen(page);
-  await tile(page, "Carrots").click();
-
-  const pickles = card(page, "Refrigerator pickled carrots with dill");
-  await expect(pickles.getByText("Ready with pantry staples")).toBeVisible();
-  await pickles.getByRole("button", { name: "Copy idea" }).click();
-  await expect(pickles.getByRole("status")).toHaveText(
-    "Copied to clipboard as plain text.",
-  );
-
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toContain("Refrigerator pickled carrots with dill");
-  expect(copied).toContain("Preparation concept, not a tested recipe");
-  expect(copied).toContain("not shelf-stable");
-  expect(copied).toContain(
-    "https://extension.umn.edu/preserve-your-own-food/pickling-basics",
-  );
+  await tile(page, "Potatoes").click();
+  await tile(page, "Cabbage").click();
+  await card(page, "Colcannon")
+    .getByRole("button", { name: "Copy idea" })
+    .click();
+  await expect(
+    page.getByText("Copied to clipboard as plain text."),
+  ).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain("Colcannon (side · boil & mash)");
+  expect(text).toContain("Full recipes with amounts and timings:");
 });
 
-test("quick-pickle cards and copied titles follow the selected roots", async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("quick-pickle cards follow the selected roots", async ({ page }) => {
   await openKitchen(page);
+  await tile(page, "Carrots").click();
+  await tile(page, "Dill").click();
+  await expect(
+    card(page, "Refrigerator pickled carrots with dill"),
+  ).toBeVisible();
   await tile(page, "Beets").click();
-
-  const beetTitle = "Refrigerator pickled beets with dill";
-  await card(page, beetTitle)
-    .getByRole("button", { name: "Copy idea" })
-    .click();
-  await expect
-    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toContain(beetTitle);
-
-  await tile(page, "Carrots").click();
-  const bothTitle = "Refrigerator pickled carrots and beets with dill";
-  await card(page, bothTitle)
-    .getByRole("button", { name: "Copy idea" })
-    .click();
-  await expect
-    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toContain(bothTitle);
+  await expect(
+    card(page, "Refrigerator pickled carrots and beets with dill"),
+  ).toBeVisible();
 });
 
-test("seasonal badges clear the checkmark and library labels wrap on narrow tiles", async ({
+test("switching state changes which ingredients are in season", async ({
   page,
 }) => {
-  await page.clock.setFixedTime(new Date(2026, 11, 5, 12));
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.clock.install({ time: new Date("2026-01-15T12:00:00") });
   await openKitchen(page);
-  const potatoes = tile(page, "Potatoes");
-  await potatoes.click();
-  await expect(potatoes).toHaveAttribute("aria-pressed", "true");
+  await expect(tile(page, "Cranberries")).toHaveAccessibleName(
+    "Cranberries, in season in Oregon in Jan",
+  );
+  await expect(tile(page, "Hazelnuts")).toContainText("Grown · Oregon");
 
-  for (const width of [390, 1024, 1280, 1600, 1920]) {
-    await page.setViewportSize({ width, height: 900 });
-    const gap = await potatoes.evaluate((button) => {
-      const badge = button.querySelector(".lucide-leaf")!.parentElement!;
-      const check = button.querySelector(".lucide-check")!.parentElement!;
-      return (
-        check.getBoundingClientRect().left - badge.getBoundingClientRect().right
-      );
-    });
-    expect(gap, `badge clearance at ${width}px`).toBeGreaterThanOrEqual(0);
-  }
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Ingredients", exact: true }).click();
-  const name = page
-    .getByRole("button", { name: "Huckleberries. Open ingredient details." })
-    .getByText("Huckleberries", { exact: true });
-  const label = await name.evaluate((element) => ({
-    fits: element.scrollWidth <= element.clientWidth,
-    whiteSpace: getComputedStyle(element).whiteSpace,
-  }));
-  expect(label).toEqual({ fits: true, whiteSpace: "normal" });
+  await page
+    .getByRole("group", { name: "Seasons for" })
+    .getByRole("button", { name: "Washington" })
+    .first()
+    .click();
+  await expect(tile(page, "Cranberries")).toHaveAccessibleName("Cranberries");
+  await expect(tile(page, "Hazelnuts")).toContainText(
+    "Not listed for Washington",
+  );
+  await expect(tile(page, "Eggs")).toContainText("Year-round");
 });
 
 test("ingredients can be selected with the keyboard", async ({ page }) => {
   await openKitchen(page);
-  const potatoes = tile(page, "Potatoes");
-  await potatoes.focus();
-  await page.keyboard.press("Space");
-  await expect(potatoes).toHaveAttribute("aria-pressed", "true");
+  await tile(page, "Potatoes").focus();
   await page.keyboard.press("Enter");
-  await expect(potatoes).toHaveAttribute("aria-pressed", "false");
+  await expect(tile(page, "Potatoes")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Space");
+  await expect(tile(page, "Potatoes")).toHaveAttribute("aria-pressed", "false");
 });
 
-test("mobile ingredient dialog supports keyboard activation, Escape, and focus restoration", async ({
+test("mobile ingredient dialog shows seasons and foraging pages, and restores focus on Escape", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 390, height: 800 });
   await openKitchen(page);
-  await page.getByRole("button", { name: "Ingredients", exact: true }).click();
-
+  await nav(page, "Ingredients").click();
   const trigger = page.getByRole("button", {
-    name: "Stinging Nettle. Open ingredient details.",
+    name: "Chanterelles. Open ingredient details.",
   });
   await trigger.focus();
   await page.keyboard.press("Enter");
 
-  const dialog = page.getByRole("dialog", { name: "Stinging Nettle" });
+  const dialog = page.getByRole("dialog", { name: "Chanterelles" });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("Picking on public land")).toBeVisible();
   await expect(
-    dialog.getByText("Stinging Nettles, blanched (Northern Plains Indians)"),
-  ).toBeVisible();
-  await expect(
-    dialog.getByText(
-      "Not shown: no verified regional availability source yet.",
-    ),
-  ).toBeVisible();
-  await expect(
-    dialog.getByRole("button", { name: "Close ingredient details" }),
-  ).toBeFocused();
+    dialog.getByRole("link", { name: /Siuslaw National Forest/ }),
+  ).toHaveAttribute("href", /fs\.usda\.gov/);
+  await expect(dialog.getByRole("img", { name: /^Oregon: Aug/ })).toBeVisible();
 
   await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
+  await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
 });
 
-test("sources and seasons views show their references", async ({ page }) => {
+test("seasons and sources views show their references", async ({ page }) => {
   await openKitchen(page);
-  await page.getByRole("button", { name: "Sources", exact: true }).click();
+  await nav(page, "Seasons").click();
   await expect(
-    page.getByRole("heading", { name: "How the data works", level: 2 }),
+    page.getByRole("table", { name: /marked available in Oregon/ }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: /FoodData Central/ }),
-  ).toHaveAttribute("href", "https://fdc.nal.usda.gov/");
+  await expect(page.getByRole("rowheader", { name: /Potatoes/ })).toBeVisible();
 
-  await page.getByRole("button", { name: "Seasons", exact: true }).click();
+  await nav(page, "Sources").click();
   await expect(
-    page.getByRole("heading", { name: "Seasons", level: 2 }),
+    page.getByRole("link", {
+      name: /Washington Grown Produce Seasonality Charts/,
+    }),
   ).toBeVisible();
-  await expect(page.getByRole("columnheader", { name: /Now/ })).toBeVisible();
+  await expect(page.getByText(/America’s Test Kitchen \(\d+\)/)).toBeVisible();
+});
+
+test("markets page lists places and the foraging pages for the chosen state", async ({
+  page,
+}) => {
+  await openKitchen(page);
+  await nav(page, "Markets").click();
+  await expect(
+    page.getByRole("heading", { name: "Markets", level: 2 }),
+  ).toBeVisible();
+  const places = page
+    .getByRole("list", { name: "Places" })
+    .getByRole("listitem");
+  await expect.poll(() => places.count()).toBeGreaterThan(20);
+  await expect(page.locator(".leaflet-container")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Siuslaw National Forest/ }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: /^Farmers markets/ }).click();
+  const markets = await places.count();
+  expect(markets).toBeGreaterThan(5);
+
+  await page
+    .getByRole("group", { name: "Seasons for" })
+    .getByRole("button", { name: "Washington" })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("link", { name: /Gifford Pinchot National Forest/ }),
+  ).toBeVisible();
 });
 
 test("mobile workflow reaches ideas and never creates page-level overflow", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const expectNoPageOverflow = async () => {
-    const dimensions = await page.evaluate(() => ({
-      clientWidth: document.documentElement.clientWidth,
-      scrollWidth: document.documentElement.scrollWidth,
-    }));
-    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
-  };
-
-  await page.goto("/");
-  await expectNoPageOverflow();
+  await page.setViewportSize({ width: 390, height: 800 });
   await openKitchen(page);
-  await tile(page, "Mushrooms").click();
-  await tile(page, "Onions").click();
-  await expectNoPageOverflow();
-
+  await tile(page, "Potatoes").click();
+  await tile(page, "Cabbage").click();
   await page.getByRole("button", { name: /See ideas/ }).click();
-  await expect(
-    card(page, "Mushroom duxelles").getByText("Ready with pantry staples"),
-  ).toBeInViewport();
+  await expect(card(page, "Colcannon")).toBeInViewport();
+  expect(await noPageOverflow(page)).toBe(true);
 
-  for (const view of ["Ingredients", "Seasons", "Sources", "Kitchen"]) {
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("button", { name: new RegExp(`^${view}`) })
-      .click();
-    await expectNoPageOverflow();
+  for (const view of ["Ingredients", "Seasons", "Markets", "Sources"]) {
+    await nav(page, view).click();
+    await expect(page.getByRole("main", { name: view })).toBeVisible();
+    expect(await noPageOverflow(page)).toBe(true);
   }
 });

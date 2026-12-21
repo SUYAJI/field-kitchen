@@ -1,25 +1,28 @@
-import { motion as Motion, useReducedMotion } from "motion/react";
+import { motion as Motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { INGREDIENTS } from "../data";
 import { PREPARATIONS } from "../preparations";
-import { IngredientThumb } from "../components";
+import { IngredientThumb, Strip } from "../components";
 
 const STEPS = [
-  { title: "Choose", text: "Select ingredients you have or want to use." },
+  { title: "Pick", text: "Select what you have, or what you want to use." },
   {
-    title: "Compare",
-    text: "See what you could make, and what else each idea needs.",
+    title: "Read the menu",
+    text: "See what you could make and what each idea still needs.",
   },
-  { title: "Take away", text: "Open a method and copy it to your prep list." },
+  {
+    title: "Cook",
+    text: "Open an idea for the outline and a link to a full recipe.",
+  },
 ];
 
 const PREVIEW_IDS = [
   "potato",
-  "mushroom",
+  "salmon",
   "apple",
   "carrot",
-  "hazelnut",
-  "kale",
+  "chanterelle",
+  "egg",
 ];
 
 export function LandingPage({
@@ -29,92 +32,49 @@ export function LandingPage({
   onStart: () => void;
   onOpenSources: () => void;
 }) {
-  const shouldReduceMotion = useReducedMotion();
-  const everydayCount = INGREDIENTS.filter(
-    (item) => item.category !== "Specialty & botanicals",
+  const recipeCount = PREPARATIONS.filter(
+    (item) => item.recipes?.length,
   ).length;
-  const specialtyCount = INGREDIENTS.length - everydayCount;
 
   return (
-    <div className="relative w-full min-h-dvh flex flex-col justify-start lg:justify-center items-center overflow-x-hidden p-6 md:p-12 text-[#0d2110] selection:bg-[#e76f51]/30 lg:h-full lg:overflow-y-auto">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none opacity-80 mix-blend-multiply overflow-hidden z-0"
-      >
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")',
-          }}
-        />
-        <Motion.div
-          animate={
-            shouldReduceMotion
-              ? undefined
-              : { scale: [1, 1.05, 1], rotate: [0, 2, -2, 0] }
-          }
-          transition={
-            shouldReduceMotion
-              ? undefined
-              : { duration: 25, repeat: Infinity, ease: "linear" }
-          }
-          className="absolute -top-[20%] -right-[10%] w-[80vw] h-[80vw] max-w-[1200px] max-h-[1200px] rounded-full bg-[#bc6c25] blur-[140px] opacity-20"
-        />
-        <Motion.div
-          animate={
-            shouldReduceMotion
-              ? undefined
-              : { scale: [1, 1.1, 1], rotate: [0, -3, 3, 0] }
-          }
-          transition={
-            shouldReduceMotion
-              ? undefined
-              : { duration: 30, repeat: Infinity, ease: "linear", delay: 2 }
-          }
-          className="absolute -bottom-[20%] -left-[10%] w-[90vw] h-[90vw] max-w-[1400px] max-h-[1400px] rounded-full bg-[#2a9d8f] blur-[160px] opacity-15"
-        />
-      </div>
-
-      <main className="relative z-10 w-full max-w-[1300px] grid gap-12 py-6 md:py-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
-        <div className="flex flex-col">
-          <Motion.p
-            initial={{ opacity: 0, y: 12 }}
+    <div className="flex min-h-dvh w-full flex-col items-center justify-start overflow-x-hidden bg-fk-yellow p-6 text-fk-pine md:p-12 lg:h-full lg:justify-center lg:overflow-y-auto">
+      <main className="grid w-full max-w-[1300px] gap-10 py-4 md:py-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end lg:gap-14">
+        <div className="flex min-w-0 flex-col items-start">
+          <Motion.div
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="text-[11px] md:text-xs font-semibold tracking-[0.25em] uppercase text-black/60 mb-6"
+            transition={{ duration: 0.4 }}
           >
-            Pacific Northwest Edition
-          </Motion.p>
+            <Strip>Pacific Northwest</Strip>
+          </Motion.div>
           <Motion.h1
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="font-['Playfair_Display'] text-[17vw] leading-[0.85] tracking-[-0.04em] sm:text-[12vw] lg:text-[7rem] xl:text-[8rem] font-semibold uppercase text-[#0d2110]"
+            transition={{ duration: 0.5, delay: 0.05 }}
+            className="mt-5 font-display text-[15vw] uppercase leading-[0.88] tracking-[-0.03em] text-fk-red sm:text-[12vw] lg:text-[5.75rem] xl:text-[6.75rem]"
           >
             Field <br />
-            <span className="italic text-black/80">Kitchen</span>
+            Kitchen
           </Motion.h1>
           <Motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="mt-8 max-w-xl"
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="mt-7 max-w-xl"
           >
-            <p className="font-['Playfair_Display'] text-3xl md:text-4xl leading-tight text-[#1a1a1a]">
-              Make more of what&rsquo;s in your kitchen.
+            <p className="font-serif text-3xl font-semibold leading-tight md:text-4xl">
+              Cook from what you already have.
             </p>
-            <p className="mt-4 text-base leading-relaxed text-black/70">
-              Choose ingredients you have on hand or want to use. Field Kitchen
-              suggests dishes, sides, drinks, and preserves you can make from
-              them, with a short method, what else you&rsquo;ll need, and where
-              each idea comes from.
+            <p className="mt-4 font-serif text-lg leading-relaxed">
+              Pick the ingredients in your kitchen, or the ones you feel like
+              cooking. Field Kitchen lists what you could make with them, what
+              each idea still needs, and where to find a full recipe.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <button
                 type="button"
                 onClick={onStart}
-                className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-[#1a1a1a] px-7 text-sm font-semibold tracking-wide text-[#faf9f6] shadow-lg transition-colors hover:bg-black"
+                className="label group inline-flex min-h-12 items-center gap-3 bg-fk-red px-6 text-[12px] text-cream transition-colors hover:bg-fk-pine"
               >
                 Choose ingredients
                 <ArrowRight
@@ -125,7 +85,7 @@ export function LandingPage({
               <button
                 type="button"
                 onClick={onOpenSources}
-                className="min-h-11 text-sm font-semibold text-black/70 underline decoration-black/25 underline-offset-4 hover:text-black"
+                className="min-h-11 font-serif text-base italic underline decoration-fk-pine/40 underline-offset-4 hover:decoration-fk-red"
               >
                 How the data works
               </button>
@@ -134,44 +94,49 @@ export function LandingPage({
         </div>
 
         <Motion.aside
-          aria-label="About this edition"
-          initial={{ opacity: 0, x: 16 }}
+          aria-label="How it works"
+          initial={{ opacity: 0, x: 12 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.9, delay: 0.5, ease: "easeOut" }}
-          className="flex flex-col gap-8 rounded-3xl border border-black/10 bg-white/55 p-6 backdrop-blur-md md:p-8"
+          transition={{ duration: 0.5, delay: 0.25 }}
+          className="bg-fk-green p-3 sm:p-4"
         >
-          <ol className="flex flex-col gap-5">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="flex gap-4">
-                <span
-                  aria-hidden="true"
-                  className="font-['Playfair_Display'] text-3xl italic leading-none text-[#b5401f]"
+          <div className="flex flex-col gap-7 bg-card p-6 md:p-8">
+            <ol className="flex flex-col">
+              {STEPS.map((step, index) => (
+                <li
+                  key={step.title}
+                  className="flex gap-4 border-b border-rule py-4 first:pt-0"
                 >
-                  {index + 1}
-                </span>
-                <span>
-                  <span className="block font-semibold text-[#1a1a1a]">
-                    {step.title}
+                  <span
+                    aria-hidden="true"
+                    className="font-display text-3xl leading-none text-fk-red"
+                  >
+                    {index + 1}
                   </span>
-                  <span className="block text-sm text-black/70">
-                    {step.text}
+                  <span>
+                    <span className="label block text-fk-green">
+                      {step.title}
+                    </span>
+                    <span className="mt-1 block font-serif text-[17px] leading-snug">
+                      {step.text}
+                    </span>
                   </span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <div className="border-t border-black/10 pt-6">
-            <div className="flex -space-x-2">
-              {PREVIEW_IDS.map((id) => (
-                <IngredientThumb key={id} id={id} size={40} />
+                </li>
               ))}
+            </ol>
+            <div>
+              <div className="flex -space-x-2">
+                {PREVIEW_IDS.map((id) => (
+                  <IngredientThumb key={id} id={id} size={44} />
+                ))}
+              </div>
+              <p className="mt-4 font-serif text-[15px] leading-relaxed">
+                {INGREDIENTS.length} ingredients and {PREPARATIONS.length}{" "}
+                ideas, {recipeCount} of them linked to a full recipe. Seasons
+                for Oregon and Washington, nutrition from USDA FoodData Central,
+                and a map of farmers markets and farm stands.
+              </p>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-black/70">
-              {everydayCount} everyday ingredients and {specialtyCount} regional
-              specialties · {PREPARATIONS.length} preparation ideas · nutrition
-              from USDA FoodData Central and availability from an Oregon
-              Department of Education chart.
-            </p>
           </div>
         </Motion.aside>
       </main>
