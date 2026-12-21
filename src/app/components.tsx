@@ -82,9 +82,9 @@ export function ExternalLink({
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="group inline-flex items-start gap-1 font-serif text-[15px] leading-snug text-fk-pine underline decoration-fk-pine/30 underline-offset-2 hover:decoration-fk-red"
+      className="group inline-flex min-h-6 items-start gap-1 py-0.5 font-serif text-[15px] leading-snug text-fk-pine underline decoration-fk-pine/30 underline-offset-2 hover:decoration-fk-red"
     >
-      <span>{children}</span>
+      <span className="text-balance">{children}</span>
       <ArrowUpRight
         aria-hidden="true"
         className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fk-red"
@@ -99,7 +99,7 @@ export function SourceLink({ id }: { id: SourceId }) {
   return (
     <ExternalLink href={source.url}>
       {source.title}
-      <span className="opacity-70"> · {source.publisher}</span>
+      <span className="opacity-80"> · {source.publisher}</span>
     </ExternalLink>
   );
 }
@@ -195,8 +195,8 @@ export function MonthBar({
               on
                 ? { backgroundColor: "var(--ink)", color: "var(--tile)" }
                 : {
-                    boxShadow: "inset 0 0 0 1px var(--ink)",
-                    opacity: index === CURRENT_MONTH ? 1 : 0.4,
+                    boxShadow:
+                      "inset 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent)",
                   }
             }
           >

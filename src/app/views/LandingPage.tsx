@@ -96,7 +96,7 @@ export function LandingPage({
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mt-7 max-w-xl"
           >
-            <p className="font-serif text-3xl font-semibold leading-tight md:text-4xl">
+            <p className="text-balance font-serif text-3xl font-semibold leading-tight md:text-4xl">
               Make more of what&rsquo;s in your kitchen.
             </p>
             <p className="mt-4 font-serif text-lg leading-relaxed">

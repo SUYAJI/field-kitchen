@@ -1327,7 +1327,7 @@ export const INGREDIENTS: Ingredient[] = [
   },
   {
     id: "nettle",
-    name: "Stinging Nettle",
+    name: "Stinging nettle",
     category: "Foraged",
     color: "#3f6b3a",
     image: "/ingredients/nettle.jpg",
@@ -1349,11 +1349,11 @@ export const INGREDIENTS: Ingredient[] = [
       fiberG: 6.9,
       vitaminCMg: null,
     },
-    note: "Handle raw nettles with gloves and cook before eating. Buy from a reputable supplier; Field Kitchen does not identify wild plants.",
+    note: "Handle raw nettles with gloves and cook before eating. Buy from a reputable seller. Field Kitchen can’t identify wild plants.",
   },
   {
     id: "douglas-fir",
-    name: "Douglas Fir Tips",
+    name: "Douglas fir tips",
     category: "Foraged",
     color: "#606c38",
     image: "/ingredients/douglas-fir.jpg",
@@ -1368,7 +1368,7 @@ export const INGREDIENTS: Ingredient[] = [
       },
     },
     nutrition: null,
-    note: "Culinary use here is limited to infusions such as syrup. Only use tips a reputable supplier has identified as Douglas-fir.",
+    note: "Culinary use here is limited to infusions such as syrup. Only use tips a reputable seller has identified as Douglas-fir.",
   },
   {
     id: "chanterelle",
@@ -1394,7 +1394,7 @@ export const INGREDIENTS: Ingredient[] = [
       fiberG: 3.8,
       vitaminCMg: null,
     },
-    note: "Wild mushroom. Buy from a reputable supplier; Field Kitchen does not identify wild mushrooms.",
+    note: "Wild mushroom. Buy from a reputable seller. Field Kitchen can’t identify wild mushrooms.",
   },
   {
     id: "huckleberry",
@@ -1413,7 +1413,7 @@ export const INGREDIENTS: Ingredient[] = [
       },
     },
     nutrition: null,
-    note: "Wild berry. Buy from a reputable supplier.",
+    note: "Wild berry. Buy from a reputable seller.",
   },
   {
     id: "morel",

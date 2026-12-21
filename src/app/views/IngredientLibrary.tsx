@@ -39,7 +39,7 @@ export function IngredientLibrary({
   onOpenKitchen,
 }: IngredientLibraryProps) {
   const [detail, setDetail] = useState<Ingredient | null>(null);
-  const detailPanelRef = useRef<HTMLElement>(null);
+  const detailPanelRef = useRef<HTMLDivElement>(null);
   const detailCloseRef = useRef<HTMLButtonElement>(null);
   const detailTriggerRef = useRef<HTMLElement | null>(null);
   const isModalDetail = useMediaQuery("(max-width: 1023px)");
@@ -143,7 +143,7 @@ export function IngredientLibrary({
 
       <AnimatePresence>
         {detail && (
-          <Motion.aside
+          <Motion.div
             id="ingredient-detail-panel"
             ref={detailPanelRef}
             role={isModalDetail ? "dialog" : "complementary"}
@@ -165,7 +165,7 @@ export function IngredientLibrary({
               onToggle={() => onToggle(detail.id)}
               onOpenKitchen={onOpenKitchen}
             />
-          </Motion.aside>
+          </Motion.div>
         )}
       </AnimatePresence>
     </div>
@@ -288,7 +288,7 @@ function IngredientDetail({
                 const months = availability[id];
                 return (
                   <div key={id} className="border-b border-rule py-3">
-                    <p className="label text-[10px] opacity-70">
+                    <p className="label text-[10px] opacity-80">
                       {REGIONS[id]}
                     </p>
                     {months ? (
@@ -331,7 +331,7 @@ function IngredientDetail({
             <ul className="flex flex-col">
               {resources.map((resource) => (
                 <li key={resource.url} className="border-b border-rule py-3">
-                  <p className="label text-[10px] opacity-70">
+                  <p className="label text-[10px] opacity-80">
                     {REGIONS[resource.region]}
                   </p>
                   <ExternalLink href={resource.url}>
@@ -379,7 +379,7 @@ function IngredientDetail({
                   ],
                 ].map(([label, value]) => (
                   <div key={label} className="border-b border-rule py-3">
-                    <dt className="label text-[10px] opacity-70">{label}</dt>
+                    <dt className="label text-[10px] opacity-80">{label}</dt>
                     <dd className="mt-1 font-serif text-2xl font-semibold tabular-nums">
                       {value}
                     </dd>

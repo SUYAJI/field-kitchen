@@ -21,12 +21,35 @@ const nav = (page: Page, name: string) =>
   page
     .getByRole("navigation", { name: "Primary" })
     .getByRole("button", { name, exact: true });
+// True when nothing visible sticks out past the viewport, ignoring content
+// inside areas that are meant to scroll sideways and decorative layers.
 const noPageOverflow = (page: Page) =>
-  page.evaluate(
-    () =>
-      document.documentElement.scrollWidth <=
-      document.documentElement.clientWidth,
-  );
+  page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const scrollsSideways = (element: Element) => {
+      const style = getComputedStyle(element);
+      return (
+        (style.overflowX === "auto" || style.overflowX === "scroll") &&
+        element.scrollWidth > element.clientWidth
+      );
+    };
+    return [...document.querySelectorAll<HTMLElement>("body *")].every(
+      (element) => {
+        if (!element.offsetParent) return true;
+        if (element.closest("[aria-hidden=true], .sr-only, .leaflet-container"))
+          return true;
+        for (
+          let parent: Element | null = element;
+          parent;
+          parent = parent.parentElement
+        ) {
+          if (scrollsSideways(parent)) return true;
+        }
+        const box = element.getBoundingClientRect();
+        return box.width < 1 || (box.left >= -1 && box.right <= width + 1);
+      },
+    );
+  });
 
 test("landing explains the product without console errors", async ({
   page,
@@ -217,21 +240,81 @@ test("mobile ingredient dialog shows seasons and foraging pages, and restores fo
   await expect(trigger).toBeFocused();
 });
 
-test("seasons and sources views show their references", async ({ page }) => {
+test("the seasons view shows a table for the chosen state", async ({
+  page,
+}) => {
   await openKitchen(page);
   await nav(page, "Seasons").click();
   await expect(
     page.getByRole("table", { name: /marked available in Oregon/ }),
   ).toBeVisible();
   await expect(page.getByRole("rowheader", { name: /Potatoes/ })).toBeVisible();
+});
 
-  await nav(page, "Sources").click();
+test("how the data works opens as a panel, keeps the selection and returns focus", async ({
+  page,
+}) => {
+  await openKitchen(page);
+  await tile(page, "Potatoes").click();
+
+  const trigger = nav(page, "Sources");
+  await trigger.click();
+  const panel = page.getByRole("dialog", { name: "How the data works" });
+  await expect(panel).toBeVisible();
   await expect(
-    page.getByRole("link", {
+    panel.getByRole("link", {
       name: /Washington Grown Produce Seasonality Charts/,
     }),
   ).toBeVisible();
-  await expect(page.getByText(/America’s Test Kitchen \(\d+\)/)).toBeVisible();
+  await expect(panel.getByText(/America’s Test Kitchen \(\d+\)/)).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(page.getByText("Your ingredients · 1")).toBeVisible();
+
+  await page
+    .locator("#ideas")
+    .getByRole("button", { name: "How the data works" })
+    .click();
+  await expect(panel).toBeVisible();
+  await panel.getByRole("button", { name: "Close how the data works" }).click();
+  await expect(panel).toBeHidden();
+});
+
+test("main screens pass automated accessibility checks", async ({ page }) => {
+  const check = async (label: string) => {
+    // Let entry fades finish so colors are measured at full opacity.
+    await page.waitForTimeout(1200);
+    await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+    const violations = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: typeof import("axe-core") }).axe;
+      const results = await axe.run(document, {
+        runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"],
+      });
+      return results.violations.map(
+        (violation) => `${violation.id} (${violation.nodes.length})`,
+      );
+    });
+    expect(violations, label).toEqual([]);
+  };
+
+  await page.goto("/");
+  await check("landing");
+  await page.getByRole("button", { name: "Choose ingredients" }).click();
+  await tile(page, "Potatoes").click();
+  await tile(page, "Cabbage").click();
+  await check("kitchen with a selection");
+  await nav(page, "Ingredients").click();
+  await page
+    .getByRole("button", { name: "Chanterelles. Open ingredient details." })
+    .click();
+  await check("ingredient details");
+  await page.keyboard.press("Escape");
+  await nav(page, "Seasons").click();
+  await check("seasons");
+  await nav(page, "Sources").click();
+  await check("how the data works");
 });
 
 test("markets page lists places and the foraging pages for the chosen state", async ({
@@ -265,6 +348,21 @@ test("markets page lists places and the foraging pages for the chosen state", as
   ).toBeVisible();
 });
 
+test("the layout fits narrow phones and small laptops", async ({ page }) => {
+  for (const width of [320, 1024]) {
+    await page.setViewportSize({ width, height: 760 });
+    await openKitchen(page);
+    await tile(page, "Potatoes").click();
+    expect(await noPageOverflow(page), `kitchen at ${width}`).toBe(true);
+    for (const view of ["Ingredients", "Seasons", "Markets"]) {
+      await nav(page, view).click();
+      await expect(page.getByRole("main", { name: view })).toBeVisible();
+      await page.waitForTimeout(400);
+      expect(await noPageOverflow(page), `${view} at ${width}`).toBe(true);
+    }
+  }
+});
+
 test("mobile workflow reaches ideas and never creates page-level overflow", async ({
   page,
 }) => {
@@ -276,7 +374,7 @@ test("mobile workflow reaches ideas and never creates page-level overflow", asyn
   await expect(card(page, "Colcannon")).toBeInViewport();
   expect(await noPageOverflow(page)).toBe(true);
 
-  for (const view of ["Ingredients", "Seasons", "Markets", "Sources"]) {
+  for (const view of ["Ingredients", "Seasons", "Markets"]) {
     await nav(page, view).click();
     await expect(page.getByRole("main", { name: view })).toBeVisible();
     expect(await noPageOverflow(page)).toBe(true);

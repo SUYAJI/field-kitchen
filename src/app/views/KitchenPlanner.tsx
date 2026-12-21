@@ -120,7 +120,12 @@ export function KitchenPlanner({
   }, [query, category, inSeasonOnly, region]);
 
   const scrollToIdeas = () =>
-    ideasRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    ideasRef.current?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
 
   return (
     <div className="w-full lg:grid lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(400px,40%)] xl:grid-cols-[minmax(0,1fr)_minmax(460px,34%)]">
@@ -149,14 +154,14 @@ export function KitchenPlanner({
             <span className="sr-only">Search ingredients</span>
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fk-pine/60"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fk-pine/75"
             />
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search ingredients"
-              className="h-11 w-full border-2 border-fk-pine bg-card pl-10 pr-4 text-[15px] text-fk-pine placeholder:text-fk-pine/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-fk-red"
+              className="h-11 w-full border-2 border-fk-pine bg-card pl-10 pr-4 text-[15px] text-fk-pine placeholder:text-fk-pine/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-fk-red"
             />
           </label>
           <div
@@ -330,7 +335,7 @@ export function KitchenPlanner({
                       <button
                         type="button"
                         onClick={() => onToggle(ingredientId)}
-                        className="group flex w-full items-center gap-3 bg-fk-yellow p-2.5 text-left transition-colors hover:bg-[#ffc43a]"
+                        className="group flex w-full items-center gap-3 bg-fk-yellow p-2.5 text-left transition-colors hover:bg-[#ffc74d]"
                       >
                         <IngredientThumb id={ingredientId} size={46} />
                         <span className="min-w-0 flex-1">
@@ -404,7 +409,7 @@ export function KitchenPlanner({
 function CourseHeading({ children }: { children: ReactNode }) {
   return (
     <h3 className="label flex items-center gap-3 text-fk-red">
-      {children}
+      <span className="text-balance">{children}</span>
       <span aria-hidden="true" className="h-0.5 flex-1 bg-fk-red" />
     </h3>
   );
@@ -453,6 +458,10 @@ function IngredientGrid({
                 <img
                   src={ingredient.image}
                   alt=""
+                  loading="lazy"
+                  decoding="async"
+                  width={132}
+                  height={132}
                   className="h-full w-full rounded-full object-cover"
                 />
               </span>
@@ -474,7 +483,7 @@ function IngredientGrid({
                   <Plus className="h-4 w-4" strokeWidth={3} />
                 )}
               </span>
-              <span className="label text-[9px] opacity-85 sm:text-[10px]">
+              <span className="label text-[9px] sm:text-[10px]">
                 {ingredient.category}
                 {hasMonths && ` · ${REGIONS[region]}`}
               </span>
@@ -484,7 +493,7 @@ function IngredientGrid({
               {hasMonths ? (
                 <MonthBar ingredient={ingredient} region={region} />
               ) : (
-                <span className="mt-2 font-serif text-[14px] italic leading-tight opacity-90">
+                <span className="mt-2 font-serif text-[14px] italic leading-tight">
                   {NO_SEASON_LABEL[ingredient.category] ??
                     `Not listed for ${REGIONS[region]}`}
                 </span>
@@ -667,7 +676,7 @@ function RecommendationCard({
               .map((id) => getIngredient(id).name.toLowerCase())
               .join(", ")}
           </span>
-          <span className="label text-[9px] opacity-55">
+          <span className="label text-[9px] opacity-75">
             {preparation.basis.kind === "established"
               ? "Established preparation"
               : "Field Kitchen idea"}
@@ -810,9 +819,9 @@ function PreparationDetail({
               <li key={recipe.url}>
                 <ExternalLink href={recipe.url}>
                   <span className="font-semibold">{recipe.title}</span>
-                  <span className="opacity-75"> · {recipe.publisher}</span>
+                  <span className="opacity-85"> · {recipe.publisher}</span>
                   {recipe.membership && (
-                    <span className="opacity-75"> (may need a membership)</span>
+                    <span className="opacity-85"> (may need a membership)</span>
                   )}
                 </ExternalLink>
               </li>
@@ -906,7 +915,7 @@ function IngredientGroup({
 }) {
   return (
     <div>
-      <h5 className="label text-[10px] opacity-70">{title}</h5>
+      <h5 className="label text-[10px] opacity-80">{title}</h5>
       <ul className="mt-2 flex flex-col gap-1.5">{children}</ul>
     </div>
   );

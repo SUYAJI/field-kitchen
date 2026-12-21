@@ -557,7 +557,7 @@ export const PREPARATIONS: readonly Preparation[] = [
       sourceIds: ["wiki-nettle-soup", "wiki-urtica"],
     },
     safetyNote:
-      "Handle raw nettles with gloves and cook before eating. Buy from a reputable supplier; Field Kitchen does not identify wild plants.",
+      "Handle raw nettles with gloves and cook before eating. Buy from a reputable seller. Field Kitchen can’t identify wild plants.",
     recipes: [
       {
         title: "Nettle Soup",
@@ -598,7 +598,7 @@ export const PREPARATIONS: readonly Preparation[] = [
       sourceIds: ["splendid-fir-syrup"],
     },
     safetyNote:
-      "Only use tips a reputable supplier has identified as Douglas-fir. Field Kitchen does not identify wild plants.",
+      "Only use tips a reputable seller has identified as Douglas-fir. Field Kitchen can’t identify wild plants.",
   },
   {
     id: "tomato-soup",

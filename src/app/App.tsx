@@ -1,31 +1,38 @@
-import { lazy, Suspense, useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { motion as Motion, AnimatePresence } from "motion/react";
 import type { IngredientId, Region } from "./data";
 import { Grain, RegionSwitch } from "./components";
 import { KitchenPlanner } from "./views/KitchenPlanner";
 import { IngredientLibrary } from "./views/IngredientLibrary";
 import { SeasonalMap } from "./views/SeasonalMap";
-import { SourcesView } from "./views/SourcesView";
+import { SourcesPanel } from "./views/SourcesView";
 import { LandingPage } from "./views/LandingPage";
 
 // The map library is only loaded when the Markets page is opened.
 const MarketsView = lazy(() => import("./views/MarketsView"));
 
-type ViewMode =
-  "LANDING" | "KITCHEN" | "INGREDIENTS" | "SEASONS" | "MARKETS" | "SOURCES";
+type ViewMode = "LANDING" | "KITCHEN" | "INGREDIENTS" | "SEASONS" | "MARKETS";
 
 const VIEWS: { id: Exclude<ViewMode, "LANDING">; label: string }[] = [
   { id: "KITCHEN", label: "Kitchen" },
   { id: "INGREDIENTS", label: "Ingredients" },
   { id: "SEASONS", label: "Seasons" },
   { id: "MARKETS", label: "Markets" },
-  { id: "SOURCES", label: "Sources" },
 ];
 
 export default function App() {
   const [activeView, setActiveView] = useState<ViewMode>("LANDING");
   const [selectedIds, setSelectedIds] = useState<IngredientId[]>([]);
   const [region, setRegion] = useState<Region>("oregon");
+
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const sourcesTriggerRef = useRef<HTMLElement | null>(null);
+
+  // "How the data works" opens as a panel over the current page.
+  const openSources = useCallback(() => {
+    sourcesTriggerRef.current = document.activeElement as HTMLElement | null;
+    setSourcesOpen(true);
+  }, []);
 
   const toggleIngredient = useCallback((id: IngredientId) => {
     setSelectedIds((current) =>
@@ -51,7 +58,7 @@ export default function App() {
           >
             <LandingPage
               onStart={() => setActiveView("KITCHEN")}
-              onOpenSources={() => setActiveView("SOURCES")}
+              onOpenSources={openSources}
             />
           </Motion.div>
         ) : (
@@ -64,23 +71,23 @@ export default function App() {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 overflow-hidden opacity-70 mix-blend-multiply"
+              className="pointer-events-none absolute inset-0 -z-10 overflow-hidden opacity-70 mix-blend-multiply"
             >
               <Grain />
             </div>
 
             <header className="relative z-50 flex flex-col gap-x-6 gap-y-1 bg-fk-yellow px-5 pb-1 pt-3 md:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-10 lg:py-2">
-              <div className="flex items-end justify-between gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
                 <button
                   type="button"
                   onClick={() => setActiveView("LANDING")}
                   aria-label="Return to Field Kitchen introduction"
                   className="flex min-h-11 items-end gap-3 text-left transition-opacity hover:opacity-80"
                 >
-                  <span className="font-display text-[26px] uppercase leading-[0.95] tracking-[-0.02em] text-fk-red lg:text-[32px]">
+                  <h1 className="font-display text-[26px] uppercase leading-[0.95] tracking-[-0.02em] text-fk-red lg:text-[32px]">
                     Field Kitchen
-                  </span>
-                  <span className="label hidden pb-1 text-fk-green sm:inline">
+                  </h1>
+                  <span className="label hidden pb-1 text-fk-pine sm:inline lg:hidden xl:inline">
                     Pacific Northwest
                   </span>
                 </button>
@@ -101,7 +108,7 @@ export default function App() {
                         key={view.id}
                         onClick={() => setActiveView(view.id)}
                         aria-current={isActive ? "page" : undefined}
-                        className={`label relative min-h-11 shrink-0 px-2.5 transition-colors ${isActive ? "text-fk-pine" : "text-fk-pine/75 hover:text-fk-pine"}`}
+                        className={`label relative min-h-11 shrink-0 px-2.5 transition-colors text-fk-pine decoration-2 underline-offset-8 hover:underline`}
                       >
                         {view.label}
                         {view.id === "KITCHEN" && selectedIds.length > 0 && (
@@ -122,6 +129,15 @@ export default function App() {
                       </button>
                     );
                   })}
+                  <button
+                    type="button"
+                    onClick={openSources}
+                    aria-haspopup="dialog"
+                    aria-expanded={sourcesOpen}
+                    className="label relative min-h-11 shrink-0 px-2.5 text-fk-pine decoration-2 underline-offset-8 hover:underline"
+                  >
+                    Sources
+                  </button>
                 </nav>
                 <div className="hidden lg:block">
                   <RegionSwitch region={region} onChange={setRegion} />
@@ -148,7 +164,7 @@ export default function App() {
                       selectedIds={selectedIds}
                       onToggle={toggleIngredient}
                       onSetSelection={setSelectedIds}
-                      onOpenSources={() => setActiveView("SOURCES")}
+                      onOpenSources={openSources}
                     />
                   )}
                   {activeView === "INGREDIENTS" && (
@@ -171,13 +187,17 @@ export default function App() {
                       <MarketsView region={region} />
                     </Suspense>
                   )}
-                  {activeView === "SOURCES" && <SourcesView />}
                 </Motion.div>
               </AnimatePresence>
             </main>
           </Motion.div>
         )}
       </AnimatePresence>
+      <SourcesPanel
+        open={sourcesOpen}
+        onClose={() => setSourcesOpen(false)}
+        restoreFocusRef={sourcesTriggerRef}
+      />
     </div>
   );
 }

@@ -10,7 +10,7 @@ Field Kitchen helps you work out what to make from ingredients you have or want 
 - **Ingredients** : seasons in both states, the USDA nutrition record, and the ideas each ingredient is used in. Foraged ingredients link to the Forest Service pages with harvest maps and limits.
 - **Seasons** : typical availability month by month for the chosen state, with the current month marked.
 - **Markets** : a map of farmers markets and farm stands in Oregon and Washington, and the official foraging pages for each state.
-- **Sources** : every source, how ideas are ranked, and the limits of the data.
+- **Sources** : a panel that slides in over any page with every source, how ideas are ranked, and the limits of the data.
 
 ## Where the data comes from
 

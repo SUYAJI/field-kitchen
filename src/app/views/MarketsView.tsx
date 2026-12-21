@@ -12,8 +12,8 @@ const KIND_LABELS: Record<Place["kind"], string> = {
   farm: "Farm stand",
 };
 const KIND_COLORS: Record<Place["kind"], string> = {
-  market: "#e0261c",
-  farm: "#1c6a4c",
+  market: "#cc2118",
+  farm: "#17553e",
 };
 const REGION_VIEW: Record<Region, { center: [number, number]; zoom: number }> =
   {
@@ -103,7 +103,9 @@ export default function MarketsView({ region }: { region: Region }) {
     map.current?.setView([place.lat, place.lng], 12);
     markers.current.get(key)?.openPopup();
     mapElement.current?.scrollIntoView({
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
       block: "nearest",
     });
   };
@@ -183,11 +185,11 @@ export default function MarketsView({ region }: { region: Region }) {
                       <button
                         type="button"
                         onClick={() => focus(place)}
-                        className="text-left font-serif text-[17px] font-semibold leading-tight underline-offset-4 hover:underline"
+                        className="min-h-6 text-left font-serif text-[17px] font-semibold leading-tight underline-offset-4 hover:underline"
                       >
                         {place.name}
                       </button>
-                      <p className="label mt-1 text-[10px] opacity-70">
+                      <p className="label mt-1 text-[10px] opacity-80">
                         {KIND_LABELS[place.kind]}
                         {place.city && ` · ${place.city}`}
                       </p>

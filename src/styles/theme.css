@@ -1,7 +1,7 @@
 @theme {
   --color-fk-yellow: #f9b31c;
-  --color-fk-red: #e0261c;
-  --color-fk-green: #1c6a4c;
+  --color-fk-red: #cc2118;
+  --color-fk-green: #17553e;
   --color-fk-pine: #124634;
   --color-paper: #f5f1e6;
   --color-card: #fffdf5;
@@ -47,6 +47,23 @@
   button,
   input {
     font: inherit;
+  }
+
+  /* Keep a single word from being left alone on the last line. */
+  body {
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  button,
+  dt,
+  th,
+  .label {
+    text-wrap: balance;
   }
 }
 
