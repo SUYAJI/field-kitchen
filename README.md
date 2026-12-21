@@ -10,6 +10,7 @@ Field Kitchen helps you work out what to make from ingredients you have or want 
 - **Ingredients** : seasons in both states, the USDA nutrition record, and the ideas each ingredient is used in. Foraged ingredients link to the Forest Service pages with harvest maps and limits.
 - **Seasons** : typical availability month by month for the chosen state, with the current month marked.
 - **Markets** : a map of farmers markets and farm stands in Oregon and Washington, and the official foraging pages for each state.
+- **The time of year** : the header and the landing page's background shift color a little each day, from pale butter in winter through bright yellow in summer to amber in autumn. The landing shows six ingredients in season this month for the chosen state, and the Kitchen's starting combinations change with the season.
 - **Sources** : a panel that slides in over any page with every source, how ideas are ranked, and the limits of the data.
 
 ## Where the data comes from
@@ -28,6 +29,8 @@ npm run dev
 ```
 
 `npm run check` runs the type check, unit tests, and a production build. `npm run test:e2e` runs the browser tests in Chromium (install it once with `npx playwright install chromium`).
+
+To preview another time of year, add `?season=winter`, `spring`, `summer` or `autumn` (the middle of each season) or `?date=2027-04-15` to the address.
 
 ## Next
 

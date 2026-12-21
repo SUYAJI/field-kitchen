@@ -14,8 +14,10 @@ import {
   type Region,
   type SourceId,
 } from "./data";
+import { activeDate } from "./season";
 
-export const CURRENT_MONTH = new Date().getMonth();
+/** This month, or the previewed one (see season.ts). */
+export const CURRENT_MONTH = activeDate().getMonth();
 
 /** Tile and text colors for each ingredient group. */
 export const CATEGORY_COLORS: Record<

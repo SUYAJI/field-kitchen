@@ -1,8 +1,15 @@
 import { motion as Motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import { INGREDIENTS } from "../data";
+import {
+  INGREDIENTS,
+  isAvailableInMonth,
+  type Ingredient,
+  MONTH_NAMES,
+  REGIONS,
+  type Region,
+} from "../data";
 import { PREPARATIONS } from "../preparations";
-import { Grain, IngredientThumb, Strip } from "../components";
+import { CURRENT_MONTH, Grain, IngredientThumb, Strip } from "../components";
 
 const STEPS = [
   { title: "Pick", text: "Select what you have, or what you want to use." },
@@ -16,22 +23,41 @@ const STEPS = [
   },
 ];
 
-const PREVIEW_IDS = [
-  "potato",
-  "salmon",
-  "apple",
-  "carrot",
-  "chanterelle",
-  "egg",
-];
+// Six ingredients to show for this month: grown or foraged, in season now,
+// skipping crops in their last month when enough others are left, with the
+// shortest seasons first so year-round staples don't crowd out what's changing.
+function inSeasonNow(region: Region) {
+  const on = (item: Ingredient, month: number) =>
+    isAvailableInMonth(item, (month + 12) % 12, region);
+  const pool = INGREDIENTS.filter(
+    (item) =>
+      (item.category === "Grown" || item.category === "Foraged") &&
+      on(item, CURRENT_MONTH),
+  );
+  const continuing = pool.filter(
+    (item) => on(item, CURRENT_MONTH + 1) || !on(item, CURRENT_MONTH - 1),
+  );
+  return (continuing.length >= 6 ? continuing : pool)
+    .map((item, order) => ({
+      item,
+      order,
+      months: item.availability[region]?.months.length ?? 12,
+    }))
+    .sort((a, b) => a.months - b.months || a.order - b.order)
+    .slice(0, 6)
+    .map(({ item }) => item);
+}
 
 export function LandingPage({
+  region,
   onStart,
   onOpenSources,
 }: {
+  region: Region;
   onStart: () => void;
   onOpenSources: () => void;
 }) {
+  const seasonal = inSeasonNow(region);
   const shouldReduceMotion = useReducedMotion();
   const recipeCount = PREPARATIONS.filter(
     (item) => item.recipes?.length,
@@ -55,7 +81,7 @@ export function LandingPage({
               ? undefined
               : { duration: 25, repeat: Infinity, ease: "linear" }
           }
-          className="absolute -right-[10%] -top-[20%] h-[80vw] max-h-[1200px] w-[80vw] max-w-[1200px] rounded-full bg-fk-yellow opacity-70 blur-[140px]"
+          className="absolute -right-[10%] -top-[20%] h-[80vw] max-h-[1200px] w-[80vw] max-w-[1200px] rounded-full bg-[var(--season-glow-a)] opacity-70 blur-[140px]"
         />
         <Motion.div
           animate={
@@ -68,7 +94,7 @@ export function LandingPage({
               ? undefined
               : { duration: 30, repeat: Infinity, ease: "linear", delay: 2 }
           }
-          className="absolute -bottom-[20%] -left-[10%] h-[90vw] max-h-[1400px] w-[90vw] max-w-[1400px] rounded-full bg-fk-green opacity-20 blur-[160px]"
+          className="absolute -bottom-[20%] -left-[10%] h-[90vw] max-h-[1400px] w-[90vw] max-w-[1400px] rounded-full bg-[var(--season-glow-b)] opacity-20 blur-[160px]"
         />
       </div>
 
@@ -159,11 +185,20 @@ export function LandingPage({
               ))}
             </ol>
             <div>
-              <div className="flex -space-x-2">
-                {PREVIEW_IDS.map((id) => (
-                  <IngredientThumb key={id} id={id} size={44} />
+              <p className="label text-fk-green">
+                In season in {REGIONS[region]} in {MONTH_NAMES[CURRENT_MONTH]}
+              </p>
+              <ul
+                aria-label={`In season in ${REGIONS[region]} in ${MONTH_NAMES[CURRENT_MONTH]}`}
+                className="mt-3 flex -space-x-2"
+              >
+                {seasonal.map((item) => (
+                  <li key={item.id} title={item.name}>
+                    <IngredientThumb id={item.id} size={44} />
+                    <span className="sr-only">{item.name}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
               <p className="mt-4 font-serif text-[15px] leading-relaxed">
                 {INGREDIENTS.length} ingredients and {PREPARATIONS.length}{" "}
                 ideas, {recipeCount} of them linked to a full recipe. Seasons

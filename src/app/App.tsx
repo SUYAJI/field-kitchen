@@ -45,7 +45,7 @@ export default function App() {
   const activeLabel = VIEWS.find((view) => view.id === activeView)?.label ?? "";
 
   return (
-    <div className="flex min-h-dvh w-full flex-col overflow-x-hidden bg-paper font-sans text-fk-pine selection:bg-fk-yellow/60 lg:h-dvh lg:overflow-hidden">
+    <div className="flex min-h-dvh w-full flex-col overflow-x-hidden bg-paper font-sans text-fk-pine selection:bg-season lg:h-dvh lg:overflow-hidden">
       <AnimatePresence mode="wait">
         {activeView === "LANDING" ? (
           <Motion.div
@@ -57,6 +57,7 @@ export default function App() {
             className="relative z-[100] min-h-dvh w-full lg:absolute lg:inset-0 lg:h-full"
           >
             <LandingPage
+              region={region}
               onStart={() => setActiveView("KITCHEN")}
               onOpenSources={openSources}
             />
@@ -76,7 +77,7 @@ export default function App() {
               <Grain />
             </div>
 
-            <header className="relative z-50 flex flex-col gap-x-6 gap-y-1 bg-fk-yellow px-5 pb-1 pt-3 md:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-10 lg:py-2">
+            <header className="relative z-50 flex flex-col gap-x-6 gap-y-1 bg-season px-5 pb-1 pt-3 md:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-10 lg:py-2">
               <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
                 <button
                   type="button"

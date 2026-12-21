@@ -19,6 +19,13 @@ import {
   preparationsUsing,
   recommend,
 } from "../../src/app/recommend";
+import { QUICK_STARTS } from "../../src/app/views/KitchenPlanner";
+import {
+  activeDate,
+  SEASONS,
+  seasonalColors,
+  seasonOf,
+} from "../../src/app/season";
 
 const ids = (selection: string[]) =>
   recommend(selection).map((result) => result.preparation.id);
@@ -270,6 +277,42 @@ describe("recommend", () => {
   it("is deterministic", () => {
     expect(ids(["carrot", "garlic", "thyme", "dill"])).toEqual(
       ids(["dill", "thyme", "garlic", "carrot"]),
+    );
+  });
+});
+
+describe("seasons", () => {
+  it("offers seasonal starting points that each make an idea ready", () => {
+    for (const season of SEASONS) {
+      for (const start of QUICK_STARTS[season]) {
+        start.ids.forEach((id) =>
+          expect(() => getIngredient(id)).not.toThrow(),
+        );
+        expect(recommend(start.ids)[0]?.status, start.label).toBe("ready");
+      }
+    }
+  });
+
+  it("maps months to meteorological seasons", () => {
+    expect(seasonOf(new Date(2026, 11, 21))).toBe("winter");
+    expect(seasonOf(new Date(2027, 2, 1))).toBe("spring");
+    expect(seasonOf(new Date(2027, 6, 4))).toBe("summer");
+    expect(seasonOf(new Date(2027, 10, 30))).toBe("autumn");
+  });
+
+  it("blends colors between peaks and lands exactly on them", () => {
+    expect(seasonalColors(new Date(2027, 6, 15)).surface).toBe("#f9b31c");
+    expect(seasonalColors(new Date(2027, 0, 15)).surface).toBe("#f2dc9b");
+    const between = seasonalColors(new Date(2027, 4, 30)).surface;
+    expect(between).not.toBe("#f6cf45");
+    expect(between).not.toBe("#f9b31c");
+  });
+
+  it("reads a preview season or date from the address", () => {
+    expect(activeDate("?season=autumn").getMonth()).toBe(9);
+    expect(activeDate("?date=2027-04-15").getMonth()).toBe(3);
+    expect(activeDate("?season=nonsense").getFullYear()).toBe(
+      new Date().getFullYear(),
     );
   });
 });

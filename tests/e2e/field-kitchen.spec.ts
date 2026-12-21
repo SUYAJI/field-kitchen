@@ -206,6 +206,29 @@ test("switching state changes which ingredients are in season", async ({
   await expect(tile(page, "Eggs")).toContainText("Year-round");
 });
 
+test("a season preview changes the landing ingredients and the starting points", async ({
+  page,
+}) => {
+  await page.goto("/?season=autumn");
+  const inSeason = page.getByRole("list", {
+    name: /In season in Oregon in October/,
+  });
+  await expect(inSeason.getByRole("listitem")).toHaveCount(6);
+  await expect(inSeason).toContainText("Chanterelles");
+  const surface = await page.evaluate(() =>
+    getComputedStyle(document.documentElement)
+      .getPropertyValue("--color-season")
+      .trim(),
+  );
+  expect(surface).toBe("#f5bf63");
+
+  await page.getByRole("button", { name: "Choose ingredients" }).click();
+  await page
+    .getByRole("button", { name: /Chanterelles, rice & onion/ })
+    .click();
+  await expect(page.getByText("Your ingredients · 3")).toBeVisible();
+});
+
 test("ingredients can be selected with the keyboard", async ({ page }) => {
   await openKitchen(page);
   await tile(page, "Potatoes").focus();

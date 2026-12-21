@@ -46,15 +46,46 @@ import {
   SourceLink,
   Strip,
 } from "../components";
+import { activeDate, seasonOf, type Season } from "../season";
 
 type CategoryFilter = IngredientCategory | "All";
 
-const QUICK_STARTS: { label: string; ids: IngredientId[] }[] = [
-  { label: "Potatoes, cabbage & onion", ids: ["potato", "cabbage", "onion"] },
-  { label: "Salmon, potatoes & leeks", ids: ["salmon", "potato", "leek"] },
-  { label: "Eggs, tomatoes & peppers", ids: ["egg", "tomato", "pepper"] },
-  { label: "Apples, kale & hazelnuts", ids: ["apple", "kale", "hazelnut"] },
-];
+type QuickStart = { label: string; ids: IngredientId[] };
+
+// Starting points that follow the time of year. Each one makes at least one
+// idea ready (checked in tests/unit/data.test.ts).
+export const QUICK_STARTS: Record<Season, QuickStart[]> = {
+  winter: [
+    { label: "Potatoes, cabbage & onion", ids: ["potato", "cabbage", "onion"] },
+    { label: "Salmon, potatoes & leeks", ids: ["salmon", "potato", "leek"] },
+    { label: "Dried beans, kale & garlic", ids: ["bean", "kale", "garlic"] },
+    { label: "Apples, kale & hazelnuts", ids: ["apple", "kale", "hazelnut"] },
+  ],
+  spring: [
+    { label: "Asparagus, eggs & chives", ids: ["asparagus", "egg", "chives"] },
+    { label: "Peas, mint & onion", ids: ["pea", "mint", "onion"] },
+    {
+      label: "Stinging nettle, potatoes & leeks",
+      ids: ["nettle", "potato", "leek"],
+    },
+    { label: "Rhubarb & strawberries", ids: ["rhubarb", "strawberry"] },
+  ],
+  summer: [
+    { label: "Eggs, tomatoes & peppers", ids: ["egg", "tomato", "pepper"] },
+    { label: "Sweet corn, potatoes & bacon", ids: ["corn", "potato", "bacon"] },
+    { label: "Zucchini, eggs & mint", ids: ["zucchini", "egg", "mint"] },
+    { label: "Raspberries & lemon", ids: ["raspberry", "lemon"] },
+  ],
+  autumn: [
+    { label: "Winter squash, onion & sage", ids: ["squash", "onion", "sage"] },
+    { label: "Pork, apples & mustard", ids: ["pork", "apple", "mustard"] },
+    {
+      label: "Chanterelles, rice & onion",
+      ids: ["chanterelle", "rice", "onion"],
+    },
+    { label: "Cranberries & cinnamon", ids: ["cranberry", "cinnamon"] },
+  ],
+};
 
 const COURSE_TITLES: Record<PreparationCategory, string> = {
   Dish: "Dishes",
@@ -517,7 +548,7 @@ function EmptyState({ onPick }: { onPick: (ids: IngredientId[]) => void }) {
         Or start with one of these:
       </p>
       <ul className="mt-3 flex flex-col gap-2">
-        {QUICK_STARTS.map((start) => (
+        {QUICK_STARTS[seasonOf(activeDate())].map((start) => (
           <li key={start.label}>
             <button
               type="button"
@@ -665,9 +696,11 @@ function RecommendationCard({
                   />
                 ))}
               </span>
-              {ready
-                ? "Ready"
-                : `Needs ${missing.map((component) => component.label.toLowerCase()).join(", ")}`}
+              <span className="text-balance">
+                {ready
+                  ? "Ready"
+                  : `Needs ${missing.map((component) => component.label.toLowerCase()).join(", ")}`}
+              </span>
             </span>
           </span>
           <span className="font-serif text-[15px] italic leading-snug opacity-85">
@@ -741,7 +774,7 @@ function PreparationDetail({
 
   return (
     <div className="mb-4 bg-paper px-4 pb-5 pt-4">
-      <p className="font-serif text-[17px] leading-snug">
+      <p className="text-balance font-serif text-[17px] leading-snug">
         {preparation.summary}
       </p>
 
